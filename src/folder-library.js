@@ -1,4 +1,4 @@
-import { fingerprintAudio } from "./fingerprint.js";
+import { fingerprintAudio, findAudioDuplicate } from "./fingerprint.js";
 import { saveAudio, listAudio, saveSetting, getSetting } from "./media-db.js";
 let activeObserver = null;
 let scanInProgress = false;
@@ -44,7 +44,6 @@ export async function scanMusicFolder(onProgress = () => {}) {
   try {
     const stored = await listAudio();
     const existing = new Set(stored.map(item=>item.relativePath));
-    const hashes = new Set(stored.map(item=>item.fingerprint).filter(Boolean));
     let added = 0, skipped = 0;
     async function visit(directory, prefix = "") {
       for await (const [name, entry] of directory.entries()) {
@@ -55,9 +54,16 @@ export async function scanMusicFolder(onProgress = () => {}) {
         const file = await entry.getFile();
         const fingerprint = await fingerprintAudio(file);
         existing.add(relativePath);
-        if (hashes.has(fingerprint)) { skipped++; continue; }
-        hashes.add(fingerprint);
-        await saveAudio({ id: crypto.randomUUID(), name, relativePath, type:file.type, size:file.size, blob:file, fingerprint, addedAt:Date.now(), source:"folder" });
+        const duplicate = await findAudioDuplicate(stored, fingerprint);
+        if (duplicate) { skipped++; continue; }
+        const record = {
+          id: crypto.randomUUID(), name, relativePath, type:file.type, size:file.size, blob:file,
+          fingerprint: fingerprint.fingerprint, fingerprintRaw: fingerprint.fingerprintRaw,
+          fingerprintAlgorithm: fingerprint.algorithm, sha256: fingerprint.sha256,
+          duration: fingerprint.duration, addedAt:Date.now(), source:"folder"
+        };
+        await saveAudio(record);
+        stored.push(record);
         added++;
         onProgress("Imported " + added + " file(s)…");
       }
