@@ -1,28 +1,23 @@
 # Architecture
 
-SonaShelf is a Manifest V3 browser extension with no application server.
+SonaShelf is a local-first Manifest V3 browser extension.
 
-## Main areas
-- `src/content.js`: reads visible player metadata on supported music pages.
-- `src/internet-archive.js`: Internet Archive Advanced Search and Metadata API provider; validates item identifiers, declared licence URLs, and original downloadable audio files.
-- `src/audio.js`: validates direct URLs, requests local optional host access through the popup, fetches selected audio, decodes it with Web Audio, and encodes MP3 using the separately shipped LAME library.
-- `src/id3.js`: writes ID3v2.3 text, user-text attribution, and APIC artwork frames.
-- `src/library-tools.js`: library health analysis and safe filename formatting.
-- `src/lib.js`: metadata normalization, local library operations, import/export helpers.
+## Modules
+- `src/content.js`: visible player metadata.
+- `src/internet-archive.js`: Internet Archive search and item metadata.
+- `src/audio.js` and `src/id3.js`: local audio decoding, MP3 encoding, and ID3v2.3 tagging.
+- `src/background.js`: persistent browser Downloads API queue and state updates.
+- `src/download-queue.js`: popup interface to queue state and controls.
+- `src/media-db.js`: IndexedDB stores for audio blobs, playlists, and settings.
+- `src/fingerprint.js`: SHA-256 byte fingerprints for exact-file duplicate detection.
+- `src/playlist.js`: M3U/M3U8/PLS parsing.
+- `src/folder-library.js`: user-selected folder scanning.
+- `src/batch-tags.js`: batch ID3v2.3 rewrite for managed MP3 copies.
 - `popup/`: user interface and orchestration.
-- `manifests/`: browser-specific MV3 manifests.
-- `build.mjs`: packages browser-specific builds and the separate MP3 encoder.
+- `build.mjs`: Firefox/Chrome build folders and XPI/ZIP packaging.
 
-## Data flow
-1. A content script responds to a popup message with visible page metadata.
-2. The popup writes metadata records to extension local storage.
-3. Audio imports are user-selected files, or direct public URLs fetched after a per-origin optional permission prompt.
-4. Internet Archive search is performed against its public APIs; a user selects an item and an original file.
-5. The selected audio and optional artwork are decoded, encoded, and tagged in the browser.
+## Storage
+Metadata and queue state use browser extension local storage. Audio blobs, playlists, and saved directory handles use IndexedDB. Browser downloads are managed by the browser's Downloads API.
 
-## Design constraints
-- No backend, account, analytics, or telemetry.
-- No cookies or credentials are sent for audio/artwork fetches.
-- No player stream extraction, hidden endpoint discovery, DRM circumvention, or access-control bypass.
-- Metadata library records and generated audio files are separate. The library currently stores track metadata, not a managed on-disk audio collection.
-- Browser decoding support varies by format.
+## Constraints
+No backend, account, analytics, or telemetry. No streaming extraction, hidden endpoint discovery, DRM circumvention, or access-control bypass. Browser folder APIs differ; folder scans are user-initiated. SHA-256 detects identical bytes only, not perceptually similar audio.
