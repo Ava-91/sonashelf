@@ -9,7 +9,7 @@ SonaShelf is a local-first Manifest V3 browser extension.
 - `src/background.js`: persistent browser Downloads API queue and state updates.
 - `src/download-queue.js`: popup interface to queue state and controls.
 - `src/media-db.js`: IndexedDB stores for audio blobs, playlists, and settings.
-- `src/fingerprint.js`: local Web Audio decoding, Chromaprint test2 acoustic fingerprints, segment matching, and SHA-256 exact-file fallback.
+- `src/fingerprint.js`: local Web Audio decoding, Chromaprint test2 acoustic fingerprints, segment matching (lower bit-error scores indicate stronger matches), and SHA-256 exact-file fallback.
 - `src/playlist.js`: M3U/M3U8/PLS parsing.
 - `src/folder-library.js`: user-selected folder scanning.
 - `src/batch-tags.js`: batch ID3v2.3 rewrite for managed MP3 copies.
