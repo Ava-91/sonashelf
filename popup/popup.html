@@ -46,6 +46,34 @@
       <p id="mp3-status" class="status" role="status" aria-live="polite"></p>
     </form>
   </section>
+  <section class="panel media-manager" aria-labelledby="manager-heading">
+    <div class="section-heading"><div><p class="eyebrow">PERSONAL FILES</p><h2 id="manager-heading">Audio manager</h2></div></div>
+    <div class="manager-actions">
+      <label class="file-picker">Import audio files<input id="managed-audio-files" type="file" multiple accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus"></label>
+      <button id="choose-folder" class="secondary-button" type="button">Choose music folder</button>
+      <button id="scan-folder" class="secondary-button" type="button">Scan chosen folder</button>
+      <label class="file-picker compact">Import playlist (.m3u/.m3u8/.pls)<input id="playlist-file" type="file" accept=".m3u,.m3u8,.pls,audio/x-mpegurl,audio/x-scpls"></label>
+    </div>
+    <p id="manager-status" class="status" role="status" aria-live="polite"></p>
+    <div id="managed-audio-list" class="managed-audio-list"></div>
+    <div class="batch-editor">
+      <h3>Batch-edit selected MP3 tags</h3>
+      <p class="help-text">Select imported MP3s above, enter only the fields you want to replace, then apply. Updated copies are saved and can be exported individually.</p>
+      <div class="metadata-grid">
+        <label class="field-label">Artist<input id="batch-artist" maxlength="200"></label>
+        <label class="field-label">Album<input id="batch-album" maxlength="200"></label>
+        <label class="field-label">Year<input id="batch-year" maxlength="4"></label>
+      </div>
+      <button id="apply-batch-tags" class="secondary-button" type="button">Apply tags to selected MP3s</button>
+    </div>
+    <div class="download-queue">
+      <h3>Download queue</h3>
+      <p class="help-text">Queue a direct audio-file URL that you are authorized to download. Jobs persist across popup closes; browser download controls provide pause, resume, and cancel.</p>
+      <div class="archive-search"><input id="queue-url" type="url" placeholder="https://example.com/audio.mp3"><button id="queue-add" class="secondary-button" type="button">Add to queue</button></div>
+      <div id="queue-list" class="queue-list"></div>
+    </div>
+    <div class="playlist-list"><h3>Imported playlists</h3><div id="playlist-list"></div></div>
+  </section>
   <section class="library-section" aria-labelledby="library-heading">
     <div class="section-heading"><div><p class="eyebrow">COLLECTION</p><h2 id="library-heading">Your shelf <span id="track-count" class="count">0</span></h2></div>
       <select id="sort-order" aria-label="Sort tracks"><option value="newest">Recently saved</option><option value="title">Title A–Z</option><option value="artist">Artist A–Z</option></select>
