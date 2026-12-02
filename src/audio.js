@@ -58,10 +58,11 @@ export async function fetchAuthorizedAudio(value, onProgress = () => {}) {
   }
   const blob = await response.blob();
   if (!blob.size || blob.size > MAX_AUDIO_BYTES) throw new Error("The downloaded file is empty or larger than 100 MB.");
-  if (!blob.type.startsWith("audio/") && !["application/octet-stream", "binary/octet-stream"].includes(blob.type)) {
+  const effectiveType = (blob.type || contentType || "").toLowerCase();
+  if (!effectiveType.startsWith("audio/") && !["application/octet-stream", "binary/octet-stream"].includes(effectiveType)) {
     throw new Error("The downloaded content is not recognized as audio.");
   }
-  return new File([blob], fileNameFromUrl(finalUrl), { type: blob.type || contentType || "audio/*" });
+  return new File([blob], fileNameFromUrl(finalUrl), { type: effectiveType || "audio/*" });
 }
 
 export async function fetchArtworkFromUrl(value) {
