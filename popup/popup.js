@@ -91,7 +91,7 @@ async function selectArchiveItem(identifier) {
       select.append(option);
     }
     $("#archive-selected-name").textContent = archiveItem.title + " — " + archiveItem.creator;
-    $("#archive-license-note").textContent = "Declared licence: " + archiveItem.license.label + ". This is uploader-supplied metadata, not a guarantee of copyright status. Open and review the item page and licence conditions before use.";
+    $("#archive-license-note").textContent = "Declared licence: " + archiveItem.license.label + ". Uploader rights statement: " + (archiveItem.rights || "Not provided") + ". This metadata is not a guarantee of copyright status. Open and review the item page and licence conditions before use.";
     $("#archive-selection").hidden = false;
     $("#mp3-title").value = archiveItem.title;
     $("#mp3-artist").value = archiveItem.creator === "Unknown creator" ? "" : archiveItem.creator;
@@ -117,7 +117,8 @@ function useArchiveFile() {
     title: archiveItem.title,
     creator: archiveItem.creator,
     license: archiveItem.license,
-    filename: file.name
+    filename: file.name,
+    detailsUrl: archiveItem.detailsUrl
   };
   $("#audio-url").value = "";
   $("#audio-file").value = "";
@@ -276,7 +277,10 @@ async function createMp3(event) {
     artist: $("#mp3-artist").value.trim(),
     album: $("#mp3-album").value.trim(),
     year: $("#mp3-year").value.trim(),
-    trackNumber: $("#mp3-track").value.trim()
+    trackNumber: $("#mp3-track").value.trim(),
+    sourceUrl: archiveSource?.detailsUrl || "",
+    licenseUrl: archiveSource?.license?.url || "",
+    licenseLabel: archiveSource?.license?.label || ""
   };
   const selectedSources = [Boolean(audioUrl), Boolean(localFile), Boolean(archiveSource)].filter(Boolean).length;
   if (selectedSources !== 1) {
