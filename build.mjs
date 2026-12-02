@@ -19,9 +19,7 @@ async function findFile(directory, filename) {
 
 const dependencyRoot = resolve(root, "node_modules", "@breezystack", "lamejs");
 const encoderFile = await findFile(dependencyRoot, "lamejs.iife.js");
-if (!encoderFile) {
-  throw new Error("Could not find lamejs.iife.js. Run npm install before building SonaShelf.");
-}
+if (!encoderFile) throw new Error("Could not find lamejs.iife.js. Run npm install before building SonaShelf.");
 const encoderLicense = await readFile(resolve(dependencyRoot, "LICENSE"), "utf8");
 
 for (const target of targets) {
