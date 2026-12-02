@@ -10,7 +10,7 @@ Search Internet Archive first, review the item's rights and licence information,
 Enter a direct HTTP(S) audio-file URL in Audio manager and add it to the queue. The browser's Downloads API manages the transfer, so pause, resume, cancel, and retry are available. Queue state is stored in extension storage and survives popup closes and browser restarts. Completed downloads go to the browser's normal download destination. This queue downloads the selected original file; it does not convert it to MP3.
 
 ## Managed audio library
-Use **Import audio files** to copy audio into SonaShelf's IndexedDB storage. Files up to 100 MB are accepted. SonaShelf calculates a SHA-256 fingerprint and skips byte-identical duplicates. The original file on disk is not modified.
+Use **Import audio files** to copy audio into SonaShelf's IndexedDB storage. Files up to 100 MB are accepted. SonaShelf decodes audio locally and calculates a Chromaprint acoustic fingerprint. It can recognize many re-encoded copies of the same recording; SHA-256 is also used as an exact-byte fallback. Matching is conservative and may not recognize short or heavily edited versions. The original file on disk is not modified.
 
 ## Folder scan
 Choose a folder where the browser supports the File System Access API, then select **Scan chosen folder**. SonaShelf imports supported audio files from that folder. Folder selection and scan are user initiated; automatic background watching is not available in all browsers. Firefox users can use the multi-file importer if folder selection is unavailable.

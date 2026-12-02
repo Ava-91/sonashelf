@@ -29,6 +29,12 @@ function makeArchive(source, destination, extension) {
     execFileSync("zip", ["-qr", absoluteDestination, "."], {cwd:absoluteSource,stdio:"inherit"});
   }
 }
+const chromaprintRoot = resolve(root, "vendor", "chromaprint-wasm", "pkg");
+const chromaprintJs = resolve(chromaprintRoot, "rusty_chromaprint_wasm.js");
+const chromaprintWasm = resolve(chromaprintRoot, "rusty_chromaprint_wasm_bg.wasm");
+for (const required of [chromaprintJs, chromaprintWasm]) {
+  try { await readFile(required); } catch { throw new Error("Chromaprint WASM is missing. Run npm run build:wasm (Rust + wasm-pack required)."); }
+}
 const dependencyRoot = resolve(root, "node_modules", "@breezystack", "lamejs");
 const encoderFile = await findFile(dependencyRoot, "lamejs.iife.js");
 if (!encoderFile) throw new Error("Could not find lamejs.iife.js. Run npm ci before building.");
@@ -45,6 +51,10 @@ for (const target of targets) {
   await cp(resolve(root, "popup"), resolve(output, "popup"), { recursive: true });
   await mkdir(resolve(output, "vendor"), { recursive: true });
   await cp(encoderFile, resolve(output, "vendor", "lamejs.iife.js"));
+  const chromaprintOutput = resolve(output, "vendor", "chromaprint");
+  await mkdir(chromaprintOutput, { recursive: true });
+  await cp(chromaprintJs, resolve(chromaprintOutput, "rusty_chromaprint_wasm.js"));
+  await cp(chromaprintWasm, resolve(chromaprintOutput, "rusty_chromaprint_wasm_bg.wasm"));
   await writeFile(resolve(output, "vendor", "LAMEJS-LICENSE.txt"), encoderLicense);
   const manifest = await readFile(resolve(root, "manifests", `manifest.${target}.json`), "utf8");
   JSON.parse(manifest);
