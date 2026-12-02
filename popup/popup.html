@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SonaShelf</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <p class="eyebrow">YOUR LOCAL MUSIC LIBRARY</p>
+        <h1>SonaShelf</h1>
+      </div>
+      <span class="privacy">LOCAL ONLY</span>
+    </header>
+
+    <section class="current panel" aria-labelledby="current-heading">
+      <div class="section-heading">
+        <h2 id="current-heading">Now on this page</h2>
+        <button id="refresh-current" class="icon-button" type="button" aria-label="Refresh current track">↻</button>
+      </div>
+      <div id="current-track" class="current-track">
+        <div class="empty-art">♫</div>
+        <div class="track-copy"><strong>Looking for a track…</strong><span>Open Spotify, YouTube Music, or SoundCloud.</span></div>
+      </div>
+      <p id="current-status" class="status" role="status"></p>
+      <button id="save-current" class="primary-button" type="button" disabled>Save to my shelf</button>
+    </section>
+
+    <section class="library-section" aria-labelledby="library-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">COLLECTION</p><h2 id="library-heading">Your shelf <span id="track-count" class="count">0</span></h2></div>
+        <select id="sort-order" aria-label="Sort tracks">
+          <option value="newest">Recently saved</option>
+          <option value="title">Title A–Z</option>
+          <option value="artist">Artist A–Z</option>
+        </select>
+      </div>
+      <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search title, artist, or platform…" autocomplete="off"></label>
+      <div id="library-list" class="library-list" aria-live="polite"></div>
+      <div class="library-actions">
+        <button id="export-json" class="secondary-button" type="button">Export JSON</button>
+        <button id="export-csv" class="secondary-button" type="button">Export CSV</button>
+        <label class="secondary-button import-button">Import JSON<input id="import-json" type="file" accept="application/json,.json"></label>
+      </div>
+      <p id="library-status" class="status" role="status"></p>
+    </section>
+    <footer>Metadata is read from the visible page. SonaShelf never downloads audio.</footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
