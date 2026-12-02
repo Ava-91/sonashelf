@@ -1,6 +1,6 @@
 const MAX_FINGERPRINT_BYTES = 100 * 1024 * 1024;
 const MAX_AUDIO_SECONDS = 45 * 60;
-const MATCH_SCORE_THRESHOLD = 0.6;
+const MAX_MATCH_SCORE = 10;
 const MATCH_COVERAGE_THRESHOLD = 0.8;
 
 let enginePromise;
@@ -97,7 +97,7 @@ export async function findAudioDuplicate(records, candidate) {
     const shorterDuration = Math.min(candidate.duration || 0, record.duration || 0);
     if (!shorterDuration) continue;
     const best = segments
-      .filter(segment => segment.score >= MATCH_SCORE_THRESHOLD &&
+      .filter(segment => segment.score <= MAX_MATCH_SCORE &&
         segment.duration >= shorterDuration * MATCH_COVERAGE_THRESHOLD)
       .sort((a, b) => b.score - a.score)[0];
     if (best) return { match: record, kind: "acoustic", score: best.score, duration: best.duration };
