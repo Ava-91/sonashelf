@@ -50,5 +50,17 @@ Commands: `npm ci`, `npm run check`, `npm run build`.
 ## Limitations
 Metadata depends on visible page markup. Local conversion depends on the browser's built-in audio decoder. Internet Archive metadata and licences are uploader-supplied and not independently verified. DRM-protected, encrypted, inaccessible streams, and player-page URLs are unsupported.
 
+## Documentation
+- [User guide](docs/USER_GUIDE.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Rights and sources](docs/RIGHTS_AND_SOURCES.md)
+- [Security model](docs/SECURITY.md)
+- [Testing guide](docs/TESTING.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Feature status](docs/FEATURE_STATUS.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [Contributing](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+
 ## License
 MIT for SonaShelf's original code. Third-party components retain their own licences.
