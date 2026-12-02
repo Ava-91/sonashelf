@@ -42,7 +42,9 @@ export async function scanMusicFolder(onProgress = () => {}) {
   if (scanInProgress) return {added:0,skipped:0};
   scanInProgress = true;
   try {
-    const existing = new Set((await listAudio()).map(item=>item.relativePath));
+    const stored = await listAudio();
+    const existing = new Set(stored.map(item=>item.relativePath));
+    const hashes = new Set(stored.map(item=>item.fingerprint).filter(Boolean));
     let added = 0, skipped = 0;
     async function visit(directory, prefix = "") {
       for await (const [name, entry] of directory.entries()) {
@@ -52,8 +54,10 @@ export async function scanMusicFolder(onProgress = () => {}) {
         if (existing.has(relativePath)) { skipped++; continue; }
         const file = await entry.getFile();
         const fingerprint = await fingerprintAudio(file);
-        await saveAudio({ id: crypto.randomUUID(), name, relativePath, type:file.type, size:file.size, blob:file, fingerprint, addedAt:Date.now(), source:"folder" });
         existing.add(relativePath);
+        if (hashes.has(fingerprint)) { skipped++; continue; }
+        hashes.add(fingerprint);
+        await saveAudio({ id: crypto.randomUUID(), name, relativePath, type:file.type, size:file.size, blob:file, fingerprint, addedAt:Date.now(), source:"folder" });
         added++;
         onProgress("Imported " + added + " file(s)…");
       }
