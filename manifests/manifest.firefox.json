@@ -5,25 +5,13 @@
   "description": "Save visible music metadata and create authorized local MP3 files with embedded tags.",
   "permissions": ["storage", "activeTab"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
-  "action": {
-    "default_title": "SonaShelf",
-    "default_popup": "popup/popup.html"
-  },
+  "action": { "default_title": "SonaShelf", "default_popup": "popup/popup.html" },
   "browser_specific_settings": {
-    "gecko": {
-      "id": "sonashelf@ava-91",
-      "strict_min_version": "128.0"
-    }
+    "gecko": { "id": "sonashelf@ava-91", "strict_min_version": "128.0" }
   },
-  "content_scripts": [
-    {
-      "matches": [
-        "https://open.spotify.com/*",
-        "https://music.youtube.com/*",
-        "https://soundcloud.com/*"
-      ],
-      "js": ["src/content.js"],
-      "run_at": "document_idle"
-    }
-  ]
+  "content_scripts": [{
+    "matches": ["https://open.spotify.com/*", "https://music.youtube.com/*", "https://soundcloud.com/*"],
+    "js": ["src/content.js"],
+    "run_at": "document_idle"
+  }]
 }
