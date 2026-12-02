@@ -1,4 +1,12 @@
 import { STORAGE_KEY, filterTracks, normalizeTrack, toCsv, upsertTrack, validateImport } from "../src/lib.js";
+import {
+  createTaggedMp3,
+  fetchArtworkFromUrl,
+  fetchAuthorizedAudio,
+  originPermissionPattern,
+  validateArtwork,
+  validateDirectAudioUrl
+} from "../src/audio.js";
 
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = selector => document.querySelector(selector);
@@ -26,10 +34,17 @@ async function getCurrentTrack() {
     const response = await api.tabs.sendMessage(tab.id, { type: "SONASHELF_GET_CURRENT_TRACK" });
     currentTrack = response?.track || null;
     renderCurrent();
+    if (currentTrack) prefillMp3Metadata(currentTrack);
   } catch {
     $("#current-track").innerHTML = '<div class="empty-art">♫</div><div class="track-copy"><strong>No supported track found</strong><span>Open a track on Spotify, YouTube Music, or SoundCloud.</span></div>';
     $("#current-status").textContent = "If the page just opened, refresh it and try again.";
   }
+}
+
+function prefillMp3Metadata(track) {
+  if (!$("#mp3-title").value) $("#mp3-title").value = track.title || "";
+  if (!$("#mp3-artist").value) $("#mp3-artist").value = track.artist || "";
+  if (!$("#artwork-url").value) $("#artwork-url").value = track.artworkUrl || "";
 }
 
 function renderCurrent() {
@@ -118,12 +133,105 @@ function trackCopy(track) {
 
 function downloadFile(filename, content, mime) {
   const blob = new Blob([content], { type: mime });
+  downloadBlob(filename, blob);
+}
+
+function downloadBlob(filename, blob) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = filename;
+  anchor.style.display = "none";
+  document.body.append(anchor);
   anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function safeFilename(value) {
+  return String(value || "untitled").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").replace(/\s+/g, " ").trim().slice(0, 100) || "untitled";
+}
+
+function setMp3Status(message, kind = "") {
+  $("#mp3-status").textContent = message;
+  $("#mp3-status").className = "status " + kind;
+}
+
+async function requestOrigins(origins) {
+  const unique = [...new Set(origins.filter(Boolean))];
+  if (!unique.length) return;
+  const granted = await api.permissions.request({ origins: unique });
+  if (!granted) throw new Error("Website permission was not granted, so SonaShelf did not access the URL.");
+}
+
+async function createMp3(event) {
+  event.preventDefault();
+  const audioUrl = $("#audio-url").value.trim();
+  const localFile = $("#audio-file").files?.[0] || null;
+  const coverFile = $("#artwork-file").files?.[0] || null;
+  const artworkUrl = $("#artwork-url").value.trim();
+  const title = $("#mp3-title").value.trim();
+  const metadata = {
+    title,
+    artist: $("#mp3-artist").value.trim(),
+    album: $("#mp3-album").value.trim(),
+    year: $("#mp3-year").value.trim(),
+    trackNumber: $("#mp3-track").value.trim()
+  };
+
+  if (Boolean(audioUrl) === Boolean(localFile)) {
+    setMp3Status("Choose exactly one source: a direct audio URL OR a local audio file.", "error");
+    return;
+  }
+  if (!title) {
+    setMp3Status("Track title is required.", "error");
+    return;
+  }
+  if (!$("#rights-confirm").checked) {
+    setMp3Status("Please confirm that you have permission to use this audio.", "error");
+    return;
+  }
+  if (coverFile && artworkUrl) {
+    setMp3Status("Choose either an artwork URL or a cover image file, not both.", "error");
+    return;
+  }
+
+  $("#create-mp3").disabled = true;
+  setMp3Status("Preparing…");
+  try {
+    const origins = [];
+    if (audioUrl) {
+      const validated = validateDirectAudioUrl(audioUrl);
+      origins.push(originPermissionPattern(validated));
+    }
+    if (artworkUrl) {
+      const art = new URL(artworkUrl);
+      if (!["http:", "https:"].includes(art.protocol) || art.username || art.password) {
+        throw new Error("Artwork URL must be a public HTTP or HTTPS URL.");
+      }
+      origins.push(originPermissionPattern(art));
+    }
+    await requestOrigins(origins);
+
+    const audio = audioUrl
+      ? await fetchAuthorizedAudio(audioUrl, setMp3Status)
+      : localFile;
+    let artwork = null;
+    if (coverFile) artwork = await validateArtwork(coverFile);
+    else if (artworkUrl) {
+      setMp3Status("Loading cover artwork…");
+      artwork = await fetchArtworkFromUrl(artworkUrl);
+    }
+
+    const mp3 = await createTaggedMp3(audio, metadata, artwork, setMp3Status);
+    const filename = safeFilename([metadata.artist, metadata.title].filter(Boolean).join(" - ")) + ".mp3";
+    downloadBlob(filename, mp3);
+    setMp3Status("MP3 created with ID3 metadata" + (artwork ? " and embedded cover art." : ". Cover art was not added."), "success");
+  } catch (error) {
+    setMp3Status(error?.message || "Could not create the MP3.", "error");
+  } finally {
+    $("#create-mp3").disabled = false;
+  }
 }
 
 let editingTrackId = null;
@@ -174,6 +282,20 @@ $("#save-current").addEventListener("click", async () => {
     $("#current-status").textContent = error.message;
   }
 });
+$("#mp3-form").addEventListener("submit", createMp3);
+$("#audio-file").addEventListener("change", event => {
+  if (event.target.files?.length) $("#audio-url").value = "";
+});
+$("#audio-url").addEventListener("input", event => {
+  if (event.target.value) $("#audio-file").value = "";
+});
+$("#artwork-file").addEventListener("change", event => {
+  if (event.target.files?.length) $("#artwork-url").value = "";
+});
+$("#artwork-url").addEventListener("input", event => {
+  if (event.target.value) $("#artwork-file").value = "";
+});
+
 $("#search").addEventListener("input", renderLibrary);
 $("#sort-order").addEventListener("change", renderLibrary);
 $("#export-json").addEventListener("click", () => {
