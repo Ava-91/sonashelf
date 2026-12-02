@@ -1,13 +1,13 @@
 {
   "name": "sonashelf",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "A privacy-first browser extension for organizing music metadata and creating authorized local MP3 files.",
+  "description": "A privacy-first browser extension for organizing music metadata and creating MP3 files from licensed or user-owned audio.",
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test",
-    "check": "node --check src/content.js && node --check popup/popup.js && node --check src/lib.js && node --check src/id3.js && node --check src/audio.js && node --check build.mjs && npm test"
+    "check": "node --check src/content.js && node --check popup/popup.js && node --check src/lib.js && node --check src/id3.js && node --check src/audio.js && node --check src/internet-archive.js && node --check build.mjs && npm test"
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7"
