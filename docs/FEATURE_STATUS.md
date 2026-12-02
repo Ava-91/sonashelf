@@ -1,27 +1,22 @@
 # Feature status
 
-This document distinguishes implemented behavior from ideas that still need engineering work.
+## Implemented in this branch
+- Visible metadata detection and local metadata shelf.
+- Internet Archive-first search and declared-licence filtering.
+- Local audio import and authorized direct-file URL conversion to MP3.
+- ID3v2.3 tags and embedded JPEG/PNG artwork.
+- Persistent browser-download queue using the browser Downloads API, with pause, resume, retry, cancel, and status recovery.
+- IndexedDB-backed local audio file store.
+- Exact-file duplicate detection using SHA-256 byte fingerprints.
+- M3U, M3U8, and PLS playlist-file import and M3U export.
+- User-selected folder scanning and import where the browser supports the File System Access API.
+- Batch metadata edits for managed MP3 files; edits apply to managed copies and can be exported.
+- Firefox and Chrome build folders plus packaged XPI/ZIP artifacts in CI.
 
-## Implemented in this feature branch
-- Visible metadata detection for Spotify, YouTube Music, and SoundCloud.
-- Local metadata shelf with search, sort, edit, remove, JSON import/export, and CSV export.
-- Internet Archive-first search and metadata lookup.
-- Conservative declared-licence allowlist and original downloadable audio file selection.
-- Local-file and authorized direct-URL audio input.
-- MP3 conversion, ID3v2.3 tags, embedded JPEG/PNG artwork, and Internet Archive source/licence attribution.
-- Library metadata health report and possible duplicate detection by title + artist.
-- Filename sanitization for generated MP3 names.
-- Firefox/Chrome build output and automated tests.
-
-## Not implemented yet
-- Persistent download queue, pause/resume, retries, and recovery after browser restart.
-- Audio fingerprinting; current duplicate detection compares metadata only.
-- Folder watching and automatic folder organization; browser extensions do not have unrestricted filesystem access.
-- Playlist import from streaming platforms.
-- A managed audio-file library with IndexedDB-backed binary storage.
-- Batch tag editing and tag repair on existing MP3 files.
-- Full FLAC/M4A/OGG tag writing; output is MP3 only.
-- A dedicated storage dashboard and corrupted-audio scanner.
-- End-to-end browser automation and verified live-site compatibility.
-
-Do not describe planned items as shipped until they are implemented and tested.
+## Important distinctions and limitations
+- SHA-256 fingerprints detect byte-identical files. They are not acoustic fingerprints and will not match two differently encoded copies of the same recording.
+- Folder scanning is user-initiated. Browser support for persistent folder handles differs; Firefox may not expose the directory picker API. A browser extension cannot silently watch arbitrary folders.
+- Playlist import handles local M3U/M3U8/PLS files. It imports the playlist entries; it does not extract streams or download protected streaming playlists.
+- Batch editing currently supports MP3 files stored in SonaShelf's IndexedDB library. It does not batch-write FLAC/M4A/OGG tags.
+- The queue downloads direct files through the browser download manager; it does not convert queued items to MP3 automatically.
+- Audio fingerprinting via Chromaprint, continuous folder observation across browser restarts, managed folder synchronization, and end-to-end browser automation remain future work.
