@@ -1,5 +1,11 @@
 import { STORAGE_KEY, filterTracks, normalizeTrack, toCsv, upsertTrack, validateImport } from "../src/lib.js";
 import { analyzeLibrary } from "../src/library-tools.js";
+import { fingerprintAudio } from "../src/fingerprint.js";
+import { saveAudio, listAudio, savePlaylist, listPlaylists } from "../src/media-db.js";
+import { chooseMusicFolder, scanMusicFolder } from "../src/folder-library.js";
+import { updateStoredMp3Tags } from "../src/batch-tags.js";
+import { parsePlaylist } from "../src/playlist.js";
+import { enqueueDownload, readQueue, controlDownload, clearFinishedDownloads } from "../src/download-queue.js";
 import {
   createTaggedMp3, fetchArtworkFromUrl, fetchAuthorizedAudio,
   originPermissionPattern, validateArtwork, validateDirectAudioUrl
@@ -356,7 +362,130 @@ async function createMp3(event) {
   }
 }
 
-let editingTrackId = null;
+
+const selectedManagedIds = new Set();
+async function renderManagedAudio() {
+  const records = await listAudio();
+  const list = $("#managed-audio-list");
+  list.replaceChildren();
+  if (!records.length) { list.textContent = "No managed audio files yet."; return; }
+  for (const record of records) {
+    const row = document.createElement("label");
+    row.className = "managed-audio-row";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = selectedManagedIds.has(record.id);
+    checkbox.addEventListener("change", () => checkbox.checked ? selectedManagedIds.add(record.id) : selectedManagedIds.delete(record.id));
+    const name = document.createElement("span");
+    name.textContent = record.name + " · " + (record.size/1048576).toFixed(1) + " MB" + (record.fingerprint ? " · fingerprinted" : "");
+    row.append(checkbox,name);
+    if (/\.mp3$/i.test(record.name)) {
+      const exportButton=document.createElement("button");
+      exportButton.type="button"; exportButton.className="secondary-button"; exportButton.textContent="Export";
+      exportButton.addEventListener("click",()=>downloadBlob(record.name,record.blob));
+      row.append(exportButton);
+    }
+    list.append(row);
+  }
+}
+async function renderPlaylists() {
+  const list=$("#playlist-list"); list.replaceChildren();
+  const playlists=await listPlaylists();
+  if(!playlists.length){list.textContent="No playlists imported.";return;}
+  for(const playlist of playlists){
+    const row=document.createElement("div");row.className="playlist-row";
+    const name=document.createElement("span");name.textContent=playlist.name+" · "+playlist.entries.length+" entries";
+    const exportButton=document.createElement("button");exportButton.type="button";exportButton.className="secondary-button";exportButton.textContent="Export M3U";
+    exportButton.addEventListener("click",()=>downloadFile(safeFilename(playlist.name)+".m3u",playlist.entries.map((entry,i)=>"#EXTINF:-1,"+entry.title+"\\n"+entry.url).join("\\n"),"audio/x-mpegurl"));
+    row.append(name,exportButton);list.append(row);
+  }
+}
+async function renderQueue() {
+  const list=$("#queue-list");list.replaceChildren();
+  const queue=await readQueue();
+  if(!queue.length){list.textContent="Queue is empty.";return;}
+  for(const item of queue){
+    const row=document.createElement("div");row.className="queue-row";
+    const label=document.createElement("span");label.textContent=item.filename+" · "+item.status+(item.error?" · "+item.error:"");
+    row.append(label);
+    for(const [action,text] of [["pause","Pause"],["resume","Resume"],["retry","Retry"],["cancel","Cancel"]]){
+      if((action==="pause"&&item.status!=="downloading")||(action==="resume"&&item.status!=="paused")||(action==="retry"&&!["failed","interrupted","cancelled"].includes(item.status))||(action==="cancel"&&!["downloading","paused","queued"].includes(item.status)))continue;
+      const button=document.createElement("button");button.type="button";button.className="secondary-button";button.textContent=text;
+      button.addEventListener("click",async()=>{await controlDownload(item.id,action);setTimeout(renderQueue,250);});row.append(button);
+    }
+    list.append(row);
+  }
+  const clear=document.createElement("button");clear.type="button";clear.className="secondary-button";clear.textContent="Clear finished jobs";
+  clear.addEventListener("click",async()=>{await clearFinishedDownloads();renderQueue();});list.append(clear);
+}
+$("#managed-audio-files").addEventListener("change",async event=>{
+  const files=[...(event.target.files||[])];let added=0,duplicates=0;
+  try{
+    const existing=await listAudio();const hashes=new Set(existing.map(item=>item.fingerprint).filter(Boolean));
+    for(const file of files){
+      if(file.size>100*1024*1024)throw new Error(file.name+" exceeds 100 MB.");
+      const fingerprint=await fingerprintAudio(file);
+      if(hashes.has(fingerprint)){duplicates++;continue;}
+      hashes.add(fingerprint);
+      await saveAudio({id:crypto.randomUUID(),name:file.name,type:file.type,size:file.size,blob:file,fingerprint,addedAt:Date.now(),source:"local-import"});
+      added++;
+    }
+    $("#manager-status").textContent=added+" file(s) imported; "+duplicates+" exact duplicate(s) skipped.";
+    await renderManagedAudio();
+  }catch(error){$("#manager-status").textContent=error.message;}
+  finally{event.target.value="";}
+});
+$("#choose-folder").addEventListener("click",async()=>{
+  try{$("#manager-status").textContent="";const name=await chooseMusicFolder();$("#manager-status").textContent="Folder selected: "+name+". Use Scan chosen folder to import its audio files.";}
+  catch(error){$("#manager-status").textContent=error.message;}
+});
+$("#scan-folder").addEventListener("click",async()=>{
+  try{const result=await scanMusicFolder(message=>$("#manager-status").textContent=message);$("#manager-status").textContent="Folder scan complete: "+result.added+" imported, "+result.skipped+" unchanged.";await renderManagedAudio();}
+  catch(error){$("#manager-status").textContent=error.message;}
+});
+$("#playlist-file").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  try{
+    if(file.size>2*1024*1024)throw new Error("Playlist files are limited to 2 MB.");
+    const entries=parsePlaylist(await file.text(),file.name);
+    if(!entries.length)throw new Error("No usable playlist entries were found.");
+    await savePlaylist({id:crypto.randomUUID(),name:file.name,entries,importedAt:Date.now()});
+    $("#manager-status").textContent="Imported "+entries.length+" playlist entries.";
+    await renderPlaylists();
+  }catch(error){$("#manager-status").textContent=error.message;}
+  finally{event.target.value="";}
+});
+$("#apply-batch-tags").addEventListener("click",async()=>{
+  const ids=[...selectedManagedIds];if(!ids.length){$("#manager-status").textContent="Select at least one managed MP3 first.";return;}
+  const metadata={title:"",artist:$("#batch-artist").value.trim(),album:$("#batch-album").value.trim(),year:$("#batch-year").value.trim()};
+  if(!metadata.artist&&!metadata.album&&!metadata.year){$("#manager-status").textContent="Enter at least one tag field to update.";return;}
+  let updated=0;
+  try{
+    const records=await listAudio();
+    for(const id of ids){
+      const record=records.find(item=>item.id===id);if(!record||!record.name.toLowerCase().endsWith(".mp3"))continue;
+      const tags={title:record.metadata?.title||record.name.replace(/\.mp3$/i,""),artist:metadata.artist||record.metadata?.artist||"",album:metadata.album||record.metadata?.album||"",year:metadata.year||record.metadata?.year||""};
+      const blob=await updateStoredMp3Tags(id,tags);
+      downloadBlob(record.name.replace(/\.mp3$/i,"")+"-tagged.mp3",blob);updated++;
+    }
+    $("#manager-status").textContent=updated+" MP3 file(s) updated and exported as tagged copies. Stored originals were not overwritten in place.";
+    await renderManagedAudio();
+  }catch(error){$("#manager-status").textContent=error.message;}
+});
+$("#queue-add").addEventListener("click",async()=>{
+  const url=$("#queue-url").value.trim();
+  try{
+    const parsed=validateDirectAudioUrl(url);
+    await requestOrigins([originPermissionPattern(parsed)]);
+    const filename=safeFilename(decodeURIComponent(parsed.pathname.split("/").pop()||"audio"))||"audio";
+    await enqueueDownload(parsed.href,filename);
+    $("#queue-url").value="";
+    $("#manager-status").textContent="Added to the persistent browser download queue.";
+    await renderQueue();
+  }catch(error){$("#manager-status").textContent=error.message;}
+});
+api.runtime.onMessage.addListener(message=>{if(message?.type==="SONASHELF_QUEUE_UPDATED")renderQueue();});
+\nlet editingTrackId = null;
 function openEditor(track) {
   editingTrackId = track.id;
   $("#edit-title").value = track.title;
@@ -445,6 +574,9 @@ $("#import-json").addEventListener("change", async event => {
   try {
     library = await readLibrary();
     renderLibrary();
+    await renderManagedAudio();
+    await renderPlaylists();
+    await renderQueue();
     await getCurrentTrack();
   } catch {
     $("#library-status").textContent = "Could not access extension storage. Try reloading the extension.";
