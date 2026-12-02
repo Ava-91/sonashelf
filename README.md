@@ -11,7 +11,7 @@ A privacy-first browser extension for saving visible music metadata and creating
 - Run a library health check for missing fields and possible title/artist duplicates.
 - Manage local audio in IndexedDB, import M3U/M3U8/PLS playlists, batch-edit stored MP3 tags, and scan user-selected folders.
 - Queue direct-file downloads with persistent state and browser-native pause/resume/retry/cancel controls.
-- Detect byte-identical audio files with SHA-256 fingerprints.
+- Detect re-encoded copies with local Chromaprint acoustic fingerprints, with SHA-256 retained as an exact-file fallback.
 - Import local audio or fetch an authorized direct audio-file URL after a per-origin permission prompt.
 - Convert browser-decodable audio to MP3 at 192 kbps.
 - Embed title, artist, album, year, track number, JPEG/PNG artwork, and Internet Archive licence/source attribution in ID3v2.3 tags.
@@ -45,11 +45,11 @@ MP3 encoding uses the unmodified `@breezystack/lamejs` 1.2.7 library under LGPL-
 
 ## Install
 1. Clone/download the repository.
-2. Run `npm ci` (Node.js 20+), then `npm run build`.
+2. Run `npm ci` (Node.js 20+), install Rust + the wasm32-unknown-unknown target and wasm-pack, then `npm run build`. The build compiles Chromaprint locally and includes its WASM runtime in both browser packages.
 3. Firefox: open `about:debugging#/runtime/this-firefox`, load temporary add-on, select `dist/firefox/manifest.json`.
 4. Chrome: open `chrome://extensions`, enable Developer mode, select **Load unpacked**, choose `dist/chrome`.
 
-Commands: `npm ci`, `npm run check`, `npm run build`.
+Commands: `npm ci`, `npm run build:wasm`, `npm run check`, `npm run build`. The build requires Rust and wasm-pack; audio fingerprinting itself runs locally in the browser.
 
 ## Limitations
 Metadata depends on visible page markup. Local conversion depends on the browser's built-in audio decoder. Internet Archive metadata and licences are uploader-supplied and not independently verified. DRM-protected, encrypted, inaccessible streams, and player-page URLs are unsupported.
