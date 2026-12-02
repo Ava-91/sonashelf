@@ -8,6 +8,7 @@ A privacy-first browser extension for saving visible music metadata and creating
 - Inspect an item's licence and choose an original downloadable audio file; stream-only, derivative, private, oversized, and unlicensed files are not offered.
 - Save visible title, artist, source, page URL, and artwork URL.
 - Keep a local metadata library; search, sort, edit, remove, import, and export.
+- Run a library health check for missing fields and possible title/artist duplicates.
 - Import local audio or fetch an authorized direct audio-file URL after a per-origin permission prompt.
 - Convert browser-decodable audio to MP3 at 192 kbps.
 - Embed title, artist, album, year, track number, JPEG/PNG artwork, and Internet Archive licence/source attribution in ID3v2.3 tags.
@@ -58,6 +59,8 @@ Metadata depends on visible page markup. Local conversion depends on the browser
 - [Testing guide](docs/TESTING.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Feature status](docs/FEATURE_STATUS.md)
+- [Data model](docs/DATA_MODEL.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
