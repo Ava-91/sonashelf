@@ -91,6 +91,7 @@ export async function getArchiveItem(identifier, fetchImpl = fetch) {
     creator: String(data.metadata.creator || "Unknown creator"),
     year: String(data.metadata.year || data.metadata.date || ""),
     license,
+    rights: String(data.metadata.rights || ""),
     artworkUrl: IA_BASE + "/services/img/" + encodeURIComponent(identifier),
     detailsUrl: IA_BASE + "/details/" + encodeURIComponent(identifier),
     files
