@@ -1,6 +1,6 @@
 import { STORAGE_KEY, filterTracks, normalizeTrack, toCsv, upsertTrack, validateImport } from "../src/lib.js";
 import { analyzeLibrary } from "../src/library-tools.js";
-import { fingerprintAudio } from "../src/fingerprint.js";
+import { fingerprintAudio, findAudioDuplicate } from "../src/fingerprint.js";
 import { saveAudio, listAudio, savePlaylist, listPlaylists } from "../src/media-db.js";
 import { chooseMusicFolder, scanMusicFolder, startFolderWatch, stopFolderWatch } from "../src/folder-library.js";
 import { updateStoredMp3Tags } from "../src/batch-tags.js";
@@ -421,16 +421,23 @@ async function renderQueue() {
 $("#managed-audio-files").addEventListener("change",async event=>{
   const files=[...(event.target.files||[])];let added=0,duplicates=0;
   try{
-    const existing=await listAudio();const hashes=new Set(existing.map(item=>item.fingerprint).filter(Boolean));
+    const existing=await listAudio();
     for(const file of files){
       if(file.size>100*1024*1024)throw new Error(file.name+" exceeds 100 MB.");
       const fingerprint=await fingerprintAudio(file);
-      if(hashes.has(fingerprint)){duplicates++;continue;}
-      hashes.add(fingerprint);
-      await saveAudio({id:crypto.randomUUID(),name:file.name,type:file.type,size:file.size,blob:file,fingerprint,addedAt:Date.now(),source:"local-import"});
+      const duplicate=await findAudioDuplicate(existing,fingerprint);
+      if(duplicate){duplicates++;continue;}
+      const record={
+        id:crypto.randomUUID(),name:file.name,type:file.type,size:file.size,blob:file,
+        fingerprint:fingerprint.fingerprint,fingerprintRaw:fingerprint.fingerprintRaw,
+        fingerprintAlgorithm:fingerprint.algorithm,sha256:fingerprint.sha256,
+        duration:fingerprint.duration,addedAt:Date.now(),source:"local-import"
+      };
+      await saveAudio(record);
+      existing.push(record);
       added++;
     }
-    $("#manager-status").textContent=added+" file(s) imported; "+duplicates+" exact duplicate(s) skipped.";
+    $("#manager-status").textContent=added+" file(s) imported; "+duplicates+" duplicate(s) skipped (acoustic + exact).";
     await renderManagedAudio();
   }catch(error){$("#manager-status").textContent=error.message;}
   finally{event.target.value="";}
