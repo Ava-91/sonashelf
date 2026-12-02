@@ -45,3 +45,17 @@ select { max-width: 142px; border: 1px solid #39313e; border-radius: 8px; paddin
 .secondary-button { display: inline-flex; align-items: center; justify-content: center; flex: 1; min-width: 0; border: 1px solid #45394b; border-radius: 8px; padding: 8px 5px; background: #211c26; color: #d9c8e2; font-size: 10px; font-weight: 700; }
 .import-button input { display: none; }
 footer { margin-top: 16px; color: #766d7b; font-size: 9px; text-align: center; }
+
+.library-actions { flex-wrap: wrap; }
+.danger-button { color: #e4a6ad; }
+.edit-dialog { width: min(330px, calc(100% - 32px)); border: 1px solid #55465e; border-radius: 14px; padding: 18px; background: #1a171e; color: #f5f0f7; }
+.edit-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.edit-dialog form { display: flex; flex-direction: column; gap: 12px; }
+.edit-dialog h2 { margin-bottom: 4px; }
+.edit-dialog label { display: flex; flex-direction: column; gap: 6px; color: #c9b8d2; font-size: 11px; }
+.edit-dialog input { width: 100%; border: 1px solid #45394b; border-radius: 8px; padding: 9px; background: #111014; color: #f5f0f7; }
+.dialog-actions { display: flex; gap: 8px; margin-top: 5px; }
+.dialog-actions .primary-button { margin: 0; }
+.dialog-actions .secondary-button { flex: 1; }
+.library-item .item-actions { display: flex; align-items: center; gap: 3px; }
+.edit-button { border: 0; background: transparent; color: #c9a2df; font-size: 10px; }
