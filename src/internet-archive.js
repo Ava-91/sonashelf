@@ -42,11 +42,11 @@ export async function searchArchiveAudio(searchText, fetchImpl = fetch) {
   const safe = term.replace(/[\\"]/g, " ").replace(/\s+/g, " ").trim();
   const params = new URLSearchParams({
     q: 'mediatype:audio AND (title:"' + safe + '" OR creator:"' + safe + '")',
-    "fl[]": "identifier,title,creator,licenseurl,year",
     rows: String(MAX_RESULTS),
     page: "1",
     output: "json"
   });
+  for (const field of ["identifier", "title", "creator", "licenseurl", "year"]) params.append("fl[]", field);
   const response = await fetchImpl(IA_BASE + "/advancedsearch.php?" + params.toString(), {
     credentials: "omit",
     headers: { Accept: "application/json" },
