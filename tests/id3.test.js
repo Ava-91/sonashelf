@@ -25,6 +25,8 @@ test("creates an ID3v2.3 tag with title, artist, album and date frames", () => {
   });
   assert.equal(new TextDecoder().decode(tag.slice(0, 3)), "ID3");
   assert.deepEqual(frameIds(tag), ["TIT2", "TPE1", "TALB", "TRCK", "TDRC"]);
+  const titleSize = new DataView(tag.buffer, tag.byteOffset + 14, 4).getUint32(0, false);
+  assert.deepEqual([...tag.slice(20 + titleSize - 2, 20 + titleSize)], [0, 0]);
 });
 
 test("embeds JPEG artwork as an APIC frame", () => {
