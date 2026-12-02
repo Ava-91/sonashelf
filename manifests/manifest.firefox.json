@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "SonaShelf",
+  "version": "0.1.0",
+  "description": "Save and organize visible music metadata from Spotify, YouTube Music, and SoundCloud.",
+  "permissions": ["storage", "activeTab"],
+  "action": {
+    "default_title": "SonaShelf",
+    "default_popup": "popup/popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "sonashelf@ava-91",
+      "strict_min_version": "128.0"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://open.spotify.com/*",
+        "https://music.youtube.com/*",
+        "https://soundcloud.com/*"
+      ],
+      "js": ["src/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
