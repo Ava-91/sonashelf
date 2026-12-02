@@ -108,3 +108,5 @@ body { width: 420px; }
 
 
 .library-tools{margin:10px 0;padding:10px;border:1px solid #39313e;border-radius:9px;background:#17141b}.library-tools .secondary-button{width:100%}.health-results{max-height:120px;overflow:auto}.health-row{margin:6px 0;color:#c9b8d2;font-size:10px;line-height:1.45}.health-row.duplicate{color:#e8c58f}
+
+.media-manager{margin:18px 0;padding:14px}.manager-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.managed-audio-list,.queue-list,#playlist-list{display:grid;gap:7px;margin:10px 0}.managed-audio-row,.queue-row,.playlist-row{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #39313e;border-radius:8px;font-size:11px}.managed-audio-row span,.queue-row span,.playlist-row span{flex:1;min-width:0;overflow-wrap:anywhere}.managed-audio-row button,.queue-row button{font-size:10px}.batch-editor,.download-queue{border-top:1px solid #39313e;margin-top:14px;padding-top:12px}.batch-editor h3,.download-queue h3,.playlist-list h3{font-size:13px;margin:4px 0 8px}.queue-row small{color:#b9a9c2}.manager-actions .file-picker{min-height:36px}.manager-actions .file-picker input{max-width:100%}
