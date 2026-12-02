@@ -1,11 +1,7 @@
 import { STORAGE_KEY, filterTracks, normalizeTrack, toCsv, upsertTrack, validateImport } from "../src/lib.js";
 import {
-  createTaggedMp3,
-  fetchArtworkFromUrl,
-  fetchAuthorizedAudio,
-  originPermissionPattern,
-  validateArtwork,
-  validateDirectAudioUrl
+  createTaggedMp3, fetchArtworkFromUrl, fetchAuthorizedAudio,
+  originPermissionPattern, validateArtwork, validateDirectAudioUrl
 } from "../src/audio.js";
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -17,13 +13,11 @@ async function readLibrary() {
   const stored = await api.storage.local.get(STORAGE_KEY);
   return Array.isArray(stored[STORAGE_KEY]) ? stored[STORAGE_KEY] : [];
 }
-
 async function writeLibrary(next) {
   library = next;
   await api.storage.local.set({ [STORAGE_KEY]: next });
   renderLibrary();
 }
-
 async function getCurrentTrack() {
   $("#current-status").textContent = "";
   $("#save-current").disabled = true;
@@ -40,13 +34,11 @@ async function getCurrentTrack() {
     $("#current-status").textContent = "If the page just opened, refresh it and try again.";
   }
 }
-
 function prefillMp3Metadata(track) {
   if (!$("#mp3-title").value) $("#mp3-title").value = track.title || "";
   if (!$("#mp3-artist").value) $("#mp3-artist").value = track.artist || "";
   if (!$("#artwork-url").value) $("#artwork-url").value = track.artworkUrl || "";
 }
-
 function renderCurrent() {
   const container = $("#current-track");
   if (!currentTrack) {
@@ -56,7 +48,6 @@ function renderCurrent() {
   container.replaceChildren(makeArtwork(currentTrack.artworkUrl), trackCopy(currentTrack));
   $("#save-current").disabled = false;
 }
-
 function renderLibrary() {
   const query = $("#search").value;
   const sort = $("#sort-order").value;
@@ -99,7 +90,6 @@ function renderLibrary() {
     list.append(item);
   }
 }
-
 function makeArtwork(url) {
   if (url) {
     const img = document.createElement("img");
@@ -112,14 +102,12 @@ function makeArtwork(url) {
   }
   return makePlaceholder();
 }
-
 function makePlaceholder() {
   const div = document.createElement("div");
   div.className = "empty-art";
   div.textContent = "♫";
   return div;
 }
-
 function trackCopy(track) {
   const div = document.createElement("div");
   div.className = "track-copy";
@@ -130,12 +118,9 @@ function trackCopy(track) {
   div.append(title, details);
   return div;
 }
-
 function downloadFile(filename, content, mime) {
-  const blob = new Blob([content], { type: mime });
-  downloadBlob(filename, blob);
+  downloadBlob(filename, new Blob([content], { type: mime }));
 }
-
 function downloadBlob(filename, blob) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
@@ -147,63 +132,45 @@ function downloadBlob(filename, blob) {
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-
 function safeFilename(value) {
   return String(value || "untitled").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").replace(/\s+/g, " ").trim().slice(0, 100) || "untitled";
 }
-
 function setMp3Status(message, kind = "") {
   $("#mp3-status").textContent = message;
   $("#mp3-status").className = "status " + kind;
 }
-
 async function requestOrigins(origins) {
   const unique = [...new Set(origins.filter(Boolean))];
   if (!unique.length) return;
   const granted = await api.permissions.request({ origins: unique });
   if (!granted) throw new Error("Website permission was not granted, so SonaShelf did not access the URL.");
 }
-
 async function createMp3(event) {
   event.preventDefault();
   const audioUrl = $("#audio-url").value.trim();
   const localFile = $("#audio-file").files?.[0] || null;
   const coverFile = $("#artwork-file").files?.[0] || null;
   const artworkUrl = $("#artwork-url").value.trim();
-  const title = $("#mp3-title").value.trim();
   const metadata = {
-    title,
+    title: $("#mp3-title").value.trim(),
     artist: $("#mp3-artist").value.trim(),
     album: $("#mp3-album").value.trim(),
     year: $("#mp3-year").value.trim(),
     trackNumber: $("#mp3-track").value.trim()
   };
-
   if (Boolean(audioUrl) === Boolean(localFile)) {
     setMp3Status("Choose exactly one source: a direct audio URL OR a local audio file.", "error");
     return;
   }
-  if (!title) {
-    setMp3Status("Track title is required.", "error");
-    return;
-  }
-  if (!$("#rights-confirm").checked) {
-    setMp3Status("Please confirm that you have permission to use this audio.", "error");
-    return;
-  }
-  if (coverFile && artworkUrl) {
-    setMp3Status("Choose either an artwork URL or a cover image file, not both.", "error");
-    return;
-  }
+  if (!metadata.title) return setMp3Status("Track title is required.", "error");
+  if (!$("#rights-confirm").checked) return setMp3Status("Please confirm that you have permission to use this audio.", "error");
+  if (coverFile && artworkUrl) return setMp3Status("Choose either an artwork URL or a cover image file, not both.", "error");
 
   $("#create-mp3").disabled = true;
   setMp3Status("Preparing…");
   try {
     const origins = [];
-    if (audioUrl) {
-      const validated = validateDirectAudioUrl(audioUrl);
-      origins.push(originPermissionPattern(validated));
-    }
+    if (audioUrl) origins.push(originPermissionPattern(validateDirectAudioUrl(audioUrl)));
     if (artworkUrl) {
       const art = new URL(artworkUrl);
       if (!["http:", "https:"].includes(art.protocol) || art.username || art.password) {
@@ -213,16 +180,13 @@ async function createMp3(event) {
     }
     await requestOrigins(origins);
 
-    const audio = audioUrl
-      ? await fetchAuthorizedAudio(audioUrl, setMp3Status)
-      : localFile;
+    const audio = audioUrl ? await fetchAuthorizedAudio(audioUrl, setMp3Status) : localFile;
     let artwork = null;
     if (coverFile) artwork = await validateArtwork(coverFile);
     else if (artworkUrl) {
       setMp3Status("Loading cover artwork…");
       artwork = await fetchArtworkFromUrl(artworkUrl);
     }
-
     const mp3 = await createTaggedMp3(audio, metadata, artwork, setMp3Status);
     const filename = safeFilename([metadata.artist, metadata.title].filter(Boolean).join(" - ")) + ".mp3";
     downloadBlob(filename, mp3);
@@ -235,7 +199,6 @@ async function createMp3(event) {
 }
 
 let editingTrackId = null;
-
 function openEditor(track) {
   editingTrackId = track.id;
   $("#edit-title").value = track.title;
@@ -243,16 +206,11 @@ function openEditor(track) {
   $("#edit-dialog").showModal();
   $("#edit-title").focus();
 }
-
 $("#edit-form").addEventListener("submit", async event => {
   event.preventDefault();
   const original = library.find(track => track.id === editingTrackId);
   if (!original) return $("#edit-dialog").close();
-  const updated = normalizeTrack({
-    ...original,
-    title: $("#edit-title").value,
-    artist: $("#edit-artist").value
-  });
+  const updated = normalizeTrack({ ...original, title: $("#edit-title").value, artist: $("#edit-artist").value });
   if (!updated) {
     $("#library-status").textContent = "A title and valid page URL are required.";
     return;
@@ -265,12 +223,10 @@ $("#edit-form").addEventListener("submit", async event => {
 });
 $("#cancel-edit").addEventListener("click", () => $("#edit-dialog").close());
 $("#clear-library").addEventListener("click", async () => {
-  if (!library.length) return;
-  if (!confirm("Remove every saved track from this browser? This cannot be undone.")) return;
+  if (!library.length || !confirm("Remove every saved track from this browser? This cannot be undone.")) return;
   await writeLibrary([]);
   $("#library-status").textContent = "Your shelf is now empty.";
 });
-
 $("#refresh-current").addEventListener("click", getCurrentTrack);
 $("#save-current").addEventListener("click", async () => {
   if (!currentTrack) return;
@@ -283,19 +239,10 @@ $("#save-current").addEventListener("click", async () => {
   }
 });
 $("#mp3-form").addEventListener("submit", createMp3);
-$("#audio-file").addEventListener("change", event => {
-  if (event.target.files?.length) $("#audio-url").value = "";
-});
-$("#audio-url").addEventListener("input", event => {
-  if (event.target.value) $("#audio-file").value = "";
-});
-$("#artwork-file").addEventListener("change", event => {
-  if (event.target.files?.length) $("#artwork-url").value = "";
-});
-$("#artwork-url").addEventListener("input", event => {
-  if (event.target.value) $("#artwork-file").value = "";
-});
-
+$("#audio-file").addEventListener("change", event => { if (event.target.files?.length) $("#audio-url").value = ""; });
+$("#audio-url").addEventListener("input", event => { if (event.target.value) $("#audio-file").value = ""; });
+$("#artwork-file").addEventListener("change", event => { if (event.target.files?.length) $("#artwork-url").value = ""; });
+$("#artwork-url").addEventListener("input", event => { if (event.target.value) $("#artwork-file").value = ""; });
 $("#search").addEventListener("input", renderLibrary);
 $("#sort-order").addEventListener("change", renderLibrary);
 $("#export-json").addEventListener("click", () => {
@@ -318,11 +265,8 @@ $("#import-json").addEventListener("change", async event => {
     $("#library-status").textContent = imported.length + " valid tracks processed; duplicates skipped.";
   } catch (error) {
     $("#library-status").textContent = "Import failed: " + error.message;
-  } finally {
-    event.target.value = "";
-  }
+  } finally { event.target.value = ""; }
 });
-
 (async () => {
   try {
     library = await readLibrary();
