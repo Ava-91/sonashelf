@@ -38,7 +38,7 @@ jobs:
           test -s dist/packages/sonashelf-firefox.xpi
           test -s dist/packages/sonashelf-chrome.zip
       - name: Upload installable browser packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sonashelf-firefox-chrome
           path: dist/packages/*
