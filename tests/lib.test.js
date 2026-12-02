@@ -35,7 +35,7 @@ test("upsert adds once and does not duplicate an existing track", () => {
 });
 
 test("search filters title, artist, and platform case-insensitively", () => {
-  const tracks = [normalizeTrack(sample), normalizeTrack({ ...sample, title: "Enjoy the Silence", pageUrl: "https://music.youtube.com/watch?v=1", source: "YouTube Music" })];
+  const tracks = [normalizeTrack(sample), normalizeTrack({ ...sample, title: "Enjoy the Silence", artist: "Depeche Mode", pageUrl: "https://music.youtube.com/watch?v=1", source: "YouTube Music" })];
   assert.equal(filterTracks(tracks, "new order").length, 1);
   assert.equal(filterTracks(tracks, "YOUTUBE").length, 1);
 });
