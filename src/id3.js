@@ -42,7 +42,7 @@ export function prependId3Tag(mp3Bytes, metadata, artwork = null) {
 }
 
 function encodeText(value) {
-  const littleEndian = new Uint8Array(value.length * 2 + 3);
+  const littleEndian = new Uint8Array(value.length * 2 + 5);
   littleEndian[0] = 1;
   littleEndian[1] = 0xff;
   littleEndian[2] = 0xfe;
