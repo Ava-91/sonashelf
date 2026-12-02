@@ -3,11 +3,130 @@ import {
   createTaggedMp3, fetchArtworkFromUrl, fetchAuthorizedAudio,
   originPermissionPattern, validateArtwork, validateDirectAudioUrl
 } from "../src/audio.js";
+import {
+  archiveDownloadUrl, getArchiveItem, searchArchiveAudio
+} from "../src/internet-archive.js";
 
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = selector => document.querySelector(selector);
 let currentTrack = null;
 let library = [];
+let archiveItem = null;
+let archiveAudioSource = null;
+
+const ARCHIVE_ORIGINS = ["https://archive.org/*", "https://*.archive.org/*"];
+
+async function ensureArchiveAccess() {
+  const granted = await api.permissions.request({ origins: ARCHIVE_ORIGINS });
+  if (!granted) throw new Error("Internet Archive access was not granted.");
+}
+
+function setArchiveStatus(message, kind = "") {
+  $("#archive-status").textContent = message;
+  $("#archive-status").className = "status " + kind;
+}
+
+async function searchInternetArchive() {
+  const query = $("#archive-search").value.trim();
+  $("#archive-search-button").disabled = true;
+  $("#archive-results").replaceChildren();
+  $("#archive-selection").hidden = true;
+  archiveItem = null;
+  archiveAudioSource = null;
+  setArchiveStatus("Searching Internet Archive…");
+  try {
+    await ensureArchiveAccess();
+    const results = await searchArchiveAudio(query);
+    const eligible = results.filter(result => result.license);
+    if (!eligible.length) {
+      setArchiveStatus(results.length
+        ? "Results were found, but none declared a supported reuse licence."
+        : "No audio items matched that search.");
+      return;
+    }
+    const list = $("#archive-results");
+    for (const result of eligible) {
+      const card = document.createElement("article");
+      card.className = "archive-result";
+      const title = document.createElement("strong");
+      title.textContent = result.title;
+      const creator = document.createElement("span");
+      creator.textContent = [result.creator, result.year].filter(Boolean).join(" · ");
+      const license = document.createElement("small");
+      license.textContent = result.license.label;
+      const choose = document.createElement("button");
+      choose.className = "archive-result-button";
+      choose.type = "button";
+      choose.textContent = "Choose item";
+      choose.addEventListener("click", () => selectArchiveItem(result.identifier));
+      const link = document.createElement("a");
+      link.href = result.detailsUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "View item and licence";
+      card.append(title, creator, license, link, choose);
+      list.append(card);
+    }
+    setArchiveStatus(eligible.length + " item(s) with supported declared licences. Review the item page before using a file.");
+  } catch (error) {
+    setArchiveStatus(error?.message || "Internet Archive search failed.", "error");
+  } finally {
+    $("#archive-search-button").disabled = false;
+  }
+}
+
+async function selectArchiveItem(identifier) {
+  setArchiveStatus("Checking item metadata and original audio files…");
+  $("#archive-selection").hidden = true;
+  try {
+    await ensureArchiveAccess();
+    archiveItem = await getArchiveItem(identifier);
+    const select = $("#archive-file-select");
+    select.replaceChildren();
+    for (const file of archiveItem.files) {
+      const option = document.createElement("option");
+      option.value = file.name;
+      const size = file.size ? " · " + (file.size / (1024 * 1024)).toFixed(1) + " MB" : "";
+      option.textContent = file.name + " (" + file.format + size + ")";
+      select.append(option);
+    }
+    $("#archive-selected-name").textContent = archiveItem.title + " — " + archiveItem.creator;
+    $("#archive-license-note").textContent = "Declared licence: " + archiveItem.license.label + ". This is uploader-supplied metadata, not a guarantee of copyright status. Open and review the item page and licence conditions before use.";
+    $("#archive-selection").hidden = false;
+    $("#mp3-title").value = archiveItem.title;
+    $("#mp3-artist").value = archiveItem.creator === "Unknown creator" ? "" : archiveItem.creator;
+    $("#mp3-year").value = archiveItem.year.slice(0, 4);
+    $("#artwork-url").value = archiveItem.artworkUrl;
+    $("#audio-url").value = "";
+    $("#audio-file").value = "";
+    archiveAudioSource = null;
+    setArchiveStatus("Item ready. Choose an original audio file, then use it below.");
+  } catch (error) {
+    archiveItem = null;
+    setArchiveStatus(error?.message || "Could not read that archive item.", "error");
+  }
+}
+
+function useArchiveFile() {
+  if (!archiveItem) return;
+  const filename = $("#archive-file-select").value;
+  const file = archiveItem.files.find(entry => entry.name === filename);
+  if (!file) return setArchiveStatus("Choose a valid audio file.", "error");
+  archiveAudioSource = {
+    url: archiveDownloadUrl(archiveItem.identifier, file.name),
+    title: archiveItem.title,
+    creator: archiveItem.creator,
+    license: archiveItem.license,
+    filename: file.name
+  };
+  $("#audio-url").value = "";
+  $("#audio-file").value = "";
+  $("#mp3-title").value = archiveItem.title;
+  $("#mp3-artist").value = archiveItem.creator === "Unknown creator" ? "" : archiveItem.creator;
+  $("#mp3-year").value = archiveItem.year.slice(0, 4);
+  $("#artwork-url").value = archiveItem.artworkUrl;
+  setArchiveStatus("Selected " + file.name + ". Review the licence and confirm the rights checkbox before conversion.", "success");
+}
 
 async function readLibrary() {
   const stored = await api.storage.local.get(STORAGE_KEY);
@@ -149,6 +268,7 @@ async function createMp3(event) {
   event.preventDefault();
   const audioUrl = $("#audio-url").value.trim();
   const localFile = $("#audio-file").files?.[0] || null;
+  const archiveSource = archiveAudioSource;
   const coverFile = $("#artwork-file").files?.[0] || null;
   const artworkUrl = $("#artwork-url").value.trim();
   const metadata = {
@@ -158,8 +278,9 @@ async function createMp3(event) {
     year: $("#mp3-year").value.trim(),
     trackNumber: $("#mp3-track").value.trim()
   };
-  if (Boolean(audioUrl) === Boolean(localFile)) {
-    setMp3Status("Choose exactly one source: a direct audio URL OR a local audio file.", "error");
+  const selectedSources = [Boolean(audioUrl), Boolean(localFile), Boolean(archiveSource)].filter(Boolean).length;
+  if (selectedSources !== 1) {
+    setMp3Status("Choose exactly one source: Internet Archive, a direct audio URL, or a local audio file.", "error");
     return;
   }
   if (!metadata.title) return setMp3Status("Track title is required.", "error");
@@ -170,7 +291,10 @@ async function createMp3(event) {
   setMp3Status("Preparing…");
   try {
     const origins = [];
-    if (audioUrl) origins.push(originPermissionPattern(validateDirectAudioUrl(audioUrl)));
+    if (archiveSource) {
+      validateDirectAudioUrl(archiveSource.url);
+      origins.push(...ARCHIVE_ORIGINS);
+    } else if (audioUrl) origins.push(originPermissionPattern(validateDirectAudioUrl(audioUrl)));
     if (artworkUrl) {
       const art = new URL(artworkUrl);
       if (!["http:", "https:"].includes(art.protocol) || art.username || art.password) {
@@ -180,7 +304,9 @@ async function createMp3(event) {
     }
     await requestOrigins(origins);
 
-    const audio = audioUrl ? await fetchAuthorizedAudio(audioUrl, setMp3Status) : localFile;
+    const audio = archiveSource
+      ? await fetchAuthorizedAudio(archiveSource.url, setMp3Status)
+      : audioUrl ? await fetchAuthorizedAudio(audioUrl, setMp3Status) : localFile;
     let artwork = null;
     if (coverFile) artwork = await validateArtwork(coverFile);
     else if (artworkUrl) {
@@ -239,8 +365,23 @@ $("#save-current").addEventListener("click", async () => {
   }
 });
 $("#mp3-form").addEventListener("submit", createMp3);
-$("#audio-file").addEventListener("change", event => { if (event.target.files?.length) $("#audio-url").value = ""; });
-$("#audio-url").addEventListener("input", event => { if (event.target.value) $("#audio-file").value = ""; });
+$("#archive-search-button").addEventListener("click", searchInternetArchive);
+$("#archive-search").addEventListener("keydown", event => {
+  if (event.key === "Enter") { event.preventDefault(); searchInternetArchive(); }
+});
+$("#archive-use-button").addEventListener("click", useArchiveFile);
+$("#audio-file").addEventListener("change", event => {
+  if (event.target.files?.length) {
+    $("#audio-url").value = "";
+    archiveAudioSource = null;
+  }
+});
+$("#audio-url").addEventListener("input", event => {
+  if (event.target.value) {
+    $("#audio-file").value = "";
+    archiveAudioSource = null;
+  }
+});
 $("#artwork-file").addEventListener("change", event => { if (event.target.files?.length) $("#artwork-url").value = ""; });
 $("#artwork-url").addEventListener("input", event => { if (event.target.value) $("#artwork-file").value = ""; });
 $("#search").addEventListener("input", renderLibrary);
