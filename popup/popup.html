@@ -51,6 +51,7 @@
       <select id="sort-order" aria-label="Sort tracks"><option value="newest">Recently saved</option><option value="title">Title A–Z</option><option value="artist">Artist A–Z</option></select>
     </div>
     <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search title, artist, or platform…" autocomplete="off"></label>
+    <div class="library-tools"><button id="health-check" class="secondary-button" type="button">Run library health check</button><p id="health-summary" class="help-text" aria-live="polite"></p><div id="health-results" class="health-results"></div></div>
     <div id="library-list" class="library-list" aria-live="polite"></div>
     <div class="library-actions"><button id="export-json" class="secondary-button" type="button">Export JSON</button><button id="export-csv" class="secondary-button" type="button">Export CSV</button><label class="secondary-button import-button">Import JSON<input id="import-json" type="file" accept="application/json,.json"></label><button id="clear-library" class="secondary-button danger-button" type="button">Clear shelf</button></div>
     <p id="library-status" class="status" role="status"></p>
