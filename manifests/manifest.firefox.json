@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SonaShelf",
-  "version": "0.2.0",
-  "description": "Save visible music metadata and create authorized local MP3 files with embedded tags.",
+  "version": "0.3.0",
+  "description": "Save visible music metadata and create tagged MP3s from licensed or user-owned audio with embedded tags.",
   "permissions": ["storage", "activeTab"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
   "action": { "default_title": "SonaShelf", "default_popup": "popup/popup.html" },
