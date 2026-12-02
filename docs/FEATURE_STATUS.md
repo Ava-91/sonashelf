@@ -14,7 +14,7 @@
 - Firefox and Chrome build folders plus packaged XPI/ZIP artifacts in CI.
 
 ## Important distinctions and limitations
-- Chromaprint decodes audio locally through Web Audio and compares compact acoustic fingerprints. Matching uses a conservative score and duration-coverage threshold; very short, heavily edited, noisy, or otherwise dissimilar versions may not match. SHA-256 is retained only as an exact-byte fallback.
+- Chromaprint decodes audio locally through Web Audio and compares compact acoustic fingerprints. Matching uses a conservative maximum bit-error score and duration-coverage threshold; very short, heavily edited, noisy, or otherwise dissimilar versions may not match. SHA-256 is retained only as an exact-byte fallback.
 - Folder scanning is user-initiated. Browser support for persistent folder handles differs; Firefox may not expose the directory picker API. A browser extension cannot silently watch arbitrary folders.
 - Playlist import handles local M3U/M3U8/PLS files. It imports the playlist entries; it does not extract streams or download protected streaming playlists.
 - Batch editing currently supports MP3 files stored in SonaShelf's IndexedDB library. It does not batch-write FLAC/M4A/OGG tags.
