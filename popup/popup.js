@@ -2,7 +2,7 @@ import { STORAGE_KEY, filterTracks, normalizeTrack, toCsv, upsertTrack, validate
 import { analyzeLibrary } from "../src/library-tools.js";
 import { fingerprintAudio } from "../src/fingerprint.js";
 import { saveAudio, listAudio, savePlaylist, listPlaylists } from "../src/media-db.js";
-import { chooseMusicFolder, scanMusicFolder } from "../src/folder-library.js";
+import { chooseMusicFolder, scanMusicFolder, startFolderWatch, stopFolderWatch } from "../src/folder-library.js";
 import { updateStoredMp3Tags } from "../src/batch-tags.js";
 import { parsePlaylist } from "../src/playlist.js";
 import { enqueueDownload, readQueue, controlDownload, clearFinishedDownloads } from "../src/download-queue.js";
@@ -439,6 +439,15 @@ $("#choose-folder").addEventListener("click",async()=>{
   try{$("#manager-status").textContent="";const name=await chooseMusicFolder();$("#manager-status").textContent="Folder selected: "+name+". Use Scan chosen folder to import its audio files.";}
   catch(error){$("#manager-status").textContent=error.message;}
 });
+$("#watch-folder").addEventListener("click",async()=>{
+  try{
+    const name=await startFolderWatch(result=>{
+      if(result.error) $("#manager-status").textContent="Folder watch error: "+result.error;
+      else {$("#manager-status").textContent="Folder changed: "+result.added+" new file(s) imported.";renderManagedAudio();}
+    });
+    $("#manager-status").textContent="Watching "+name+" while this popup remains open. Close the popup to stop watching.";
+  }catch(error){$("#manager-status").textContent=error.message;}
+});
 $("#scan-folder").addEventListener("click",async()=>{
   try{const result=await scanMusicFolder(message=>$("#manager-status").textContent=message);$("#manager-status").textContent="Folder scan complete: "+result.added+" imported, "+result.skipped+" unchanged.";await renderManagedAudio();}
   catch(error){$("#manager-status").textContent=error.message;}
@@ -586,3 +595,5 @@ $("#import-json").addEventListener("change", async event => {
 api.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes["sonashelf.download-queue.v1"]) renderQueue();
 });
+
+window.addEventListener("pagehide",()=>{stopFolderWatch();});
