@@ -30,7 +30,7 @@ test("Chromaprint matcher recognizes the same recording after a level change", (
   const quieter = fingerprintFromSamples(44100, 1, makeSignal({ gain: 0.72 }));
   const result = matchFingerprints(original.raw, quieter.raw);
   const segments = result.segments ?? result;
-  assert.ok(segments.some(segment => segment.duration >= 20 && segment.score >= 0.6));
+  assert.ok(segments.some(segment => segment.duration >= 20 && segment.score <= 10));
 });
 
 test("Chromaprint does not report an identical fingerprint for unrelated signals", () => {
