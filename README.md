@@ -10,7 +10,7 @@ A privacy-first browser extension for saving visible music metadata and creating
 - Keep a local metadata library; search, sort, edit, remove, import, and export.
 - Import local audio or fetch an authorized direct audio-file URL after a per-origin permission prompt.
 - Convert browser-decodable audio to MP3 at 192 kbps.
-- Embed title, artist, album, year, track number, and JPEG/PNG artwork in ID3v2.3 tags.
+- Embed title, artist, album, year, track number, JPEG/PNG artwork, and Internet Archive licence/source attribution in ID3v2.3 tags.
 - Audio decoding, encoding, tagging, and artwork embedding run locally.
 
 ## Audio workflow — Internet Archive first
@@ -26,7 +26,7 @@ The Internet Archive licence metadata is a discovery filter, not a legal certifi
 - **Authorized direct URL:** enter a direct audio-file URL, not a player or streaming-page URL. SonaShelf requests optional access only to that URL's origin after you press Convert. The response must be an audio file; downloads are capped at 100 MB.
 - **Local file:** choose an audio file from your device. The browser must be able to decode its format; supported formats vary by browser.
 
-Add title and optional artist, album, year, and track number. Add cover art with a local JPEG/PNG file or a direct JPEG/PNG image URL. The final MP3 uses 192 kbps encoding and ID3v2.3 metadata, with cover art in an APIC frame. The original local file is never modified. Audio is limited to 45 minutes and 100 MB; artwork is limited to 10 MB.
+Add title and optional artist, album, year, and track number. Add cover art with a local JPEG/PNG file or a direct JPEG/PNG image URL. The final MP3 uses 192 kbps encoding and ID3v2.3 metadata, with cover art in an APIC frame. For Internet Archive items, the declared licence and item-page URL are also embedded in ID3 user-text frames. The original local file is never modified. Audio is limited to 45 minutes and 100 MB; artwork is limited to 10 MB.
 
 ## Platform boundaries
 - Spotify, YouTube Music, and SoundCloud pages are metadata sources only. SonaShelf does not extract their playback streams or hidden media URLs.
