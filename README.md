@@ -9,6 +9,9 @@ A privacy-first browser extension for saving visible music metadata and creating
 - Save visible title, artist, source, page URL, and artwork URL.
 - Keep a local metadata library; search, sort, edit, remove, import, and export.
 - Run a library health check for missing fields and possible title/artist duplicates.
+- Manage local audio in IndexedDB, import M3U/M3U8/PLS playlists, batch-edit stored MP3 tags, and scan user-selected folders.
+- Queue direct-file downloads with persistent state and browser-native pause/resume/retry/cancel controls.
+- Detect byte-identical audio files with SHA-256 fingerprints.
 - Import local audio or fetch an authorized direct audio-file URL after a per-origin permission prompt.
 - Convert browser-decodable audio to MP3 at 192 kbps.
 - Embed title, artist, album, year, track number, JPEG/PNG artwork, and Internet Archive licence/source attribution in ID3v2.3 tags.
