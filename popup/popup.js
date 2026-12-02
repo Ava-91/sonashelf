@@ -494,7 +494,7 @@ $("#queue-add").addEventListener("click",async()=>{
   }catch(error){$("#manager-status").textContent=error.message;}
 });
 api.runtime.onMessage.addListener(message=>{if(message?.type==="SONASHELF_QUEUE_UPDATED")renderQueue();});
-\nlet editingTrackId = null;
+let editingTrackId = null;
 function openEditor(track) {
   editingTrackId = track.id;
   $("#edit-title").value = track.title;
