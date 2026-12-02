@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test",
-    "check": "node --check src/content.js && node --check popup/popup.js && node --check src/lib.js && node --check src/id3.js && node --check src/audio.js && node --check src/internet-archive.js && node --check build.mjs && npm test"
+    "check": "node --check src/content.js && node --check popup/popup.js && node --check src/lib.js && node --check src/id3.js && node --check src/audio.js && node --check src/internet-archive.js && node --check src/library-tools.js && node --check build.mjs && npm test"
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7"
