@@ -1,23 +1,25 @@
 # User guide
 
 ## Save visible track metadata
-1. Open a supported Spotify, YouTube Music, or SoundCloud page.
-2. Select a track so its metadata is visible in the player.
-3. Open SonaShelf and refresh **Now on this page** if needed.
-4. Save the detected title, artist, source, page URL, and artwork URL.
+Open a supported Spotify, YouTube Music, or SoundCloud page, select a visible track, open SonaShelf, refresh the current track, and save it. These pages are metadata sources only.
 
-These pages are metadata sources only. A playback page is not a direct audio download URL.
+## Internet Archive and MP3 creation
+Search Internet Archive first, review the item's rights and licence information, choose an original downloadable audio file, confirm your permission, and create a tagged MP3. Alternatively use a public direct audio-file URL you are authorized to download or a local audio file you own or may use. Audio conversion and ID3v2.3 artwork embedding happen locally.
 
-## Create a tagged MP3
-Choose exactly one input: an Internet Archive item selected in SonaShelf, a public direct audio-file URL you are authorized to download, or a local audio file you own or may use.
+## Persistent download queue
+Enter a direct HTTP(S) audio-file URL in Audio manager and add it to the queue. The browser's Downloads API manages the transfer, so pause, resume, cancel, and retry are available. Queue state is stored in extension storage and survives popup closes and browser restarts. Completed downloads go to the browser's normal download destination. This queue downloads the selected original file; it does not convert it to MP3.
 
-Review rights and licence conditions. Fill in title and optional artist, album, year, and track number. Choose JPEG/PNG cover art if desired, confirm permission, and convert. SonaShelf creates a 192 kbps MP3 and embeds ID3v2.3 tags and artwork locally.
+## Managed audio library
+Use **Import audio files** to copy audio into SonaShelf's IndexedDB storage. Files up to 100 MB are accepted. SonaShelf calculates a SHA-256 fingerprint and skips byte-identical duplicates. The original file on disk is not modified.
 
-## Organize your shelf
-Search and sort saved metadata, edit a track, remove an entry, import a JSON library, or export JSON/CSV backups. The shelf stores metadata records, not the audio files created by the MP3 workflow.
+## Folder scan
+Choose a folder where the browser supports the File System Access API, then select **Scan chosen folder**. SonaShelf imports supported audio files from that folder. Folder selection and scan are user initiated; automatic background watching is not available in all browsers. Firefox users can use the multi-file importer if folder selection is unavailable.
+
+## Playlist files
+Import local M3U, M3U8, or PLS files. Entries are stored as a playlist and can be exported as M3U. Importing a playlist does not download its entries or resolve streaming services.
+
+## Batch MP3 tags
+Select managed MP3 files, enter the artist, album, and/or year fields to change, then apply. SonaShelf updates the managed copy and offers tagged copies for export. The source file originally imported from disk is not modified.
 
 ## Library health
-The health report finds missing metadata and possible duplicates. Duplicate matching uses normalized title + artist; it is a review aid, not audio fingerprinting or proof that two files contain identical audio.
-
-## File naming
-Generated MP3 filenames use `Artist - Title.mp3` with unsafe filename characters replaced. The original source file is not modified.
+The health report finds missing metadata and possible duplicates by title + artist. The managed audio library separately detects byte-identical files using SHA-256. These checks are different: neither is acoustic fingerprint matching.
