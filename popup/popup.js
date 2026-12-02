@@ -582,3 +582,7 @@ $("#import-json").addEventListener("change", async event => {
     $("#library-status").textContent = "Could not access extension storage. Try reloading the extension.";
   }
 })();
+
+api.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes["sonashelf.download-queue.v1"]) renderQueue();
+});
