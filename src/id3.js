@@ -7,8 +7,7 @@ export function buildId3Tag(metadata, artwork = null) {
     ["TPE1", metadata.artist],
     ["TALB", metadata.album],
     ["TRCK", metadata.trackNumber],
-    ["TDRC", metadata.year],
-    ["TCOP", metadata.copyright]
+    ["TDRC", metadata.year]
   ];
 
   for (const [id, value] of textFields) {
@@ -65,8 +64,6 @@ function encodeText(value) {
 function encodeUserText(description, value) {
   const cleanDescription = String(description).replace(/\\0/g, "");
   const cleanValue = String(value).replace(/\\0/g, "");
-  const descriptionBytes = encoder.encode(cleanDescription);
-  const valueBytes = encoder.encode(cleanValue);
   const utf16Description = new Uint8Array(cleanDescription.length * 2);
   const utf16Value = new Uint8Array(cleanValue.length * 2);
   for (let i = 0; i < cleanDescription.length; i++) {
