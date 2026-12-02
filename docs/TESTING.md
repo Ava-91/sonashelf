@@ -10,7 +10,7 @@ npm run build
 ## Current automated coverage
 - Metadata normalization, stable IDs, upsert, search, CSV export, and JSON import validation.
 - Internet Archive search query construction, item identifier validation, supported declared licence filtering, original audio file filtering, and download URL construction.
-- Library health checks, duplicate grouping by title + artist, and safe filename formatting.
+- Library health checks, duplicate grouping by title + artist, and safe filename formatting.\n- M3U/M3U8/PLS playlist parsing and SHA-256 exact-file fingerprinting.\n- Both browser packages are created and uploaded as CI artifacts.
 - CI builds Firefox and Chrome extension folders and parses generated manifests.
 
 ## Manual browser smoke test
