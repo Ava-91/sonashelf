@@ -1,4 +1,4 @@
-import { STORAGE_KEY, filterTracks, toCsv, upsertTrack, validateImport } from "../src/lib.js";
+import { STORAGE_KEY, filterTracks, normalizeTrack, toCsv, upsertTrack, validateImport } from "../src/lib.js";
 
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = selector => document.querySelector(selector);
@@ -68,11 +68,19 @@ function renderLibrary() {
     remove.type = "button";
     remove.textContent = "×";
     remove.setAttribute("aria-label", "Remove " + track.title);
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+    const edit = document.createElement("button");
+    edit.className = "edit-button";
+    edit.type = "button";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => openEditor(track));
     remove.addEventListener("click", async () => {
       await writeLibrary(library.filter(entry => entry.id !== track.id));
       $("#library-status").textContent = "Track removed.";
     });
-    item.append(remove);
+    actions.append(edit, remove);
+    item.append(actions);
     list.append(item);
   }
 }
@@ -117,6 +125,43 @@ function downloadFile(filename, content, mime) {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+let editingTrackId = null;
+
+function openEditor(track) {
+  editingTrackId = track.id;
+  $("#edit-title").value = track.title;
+  $("#edit-artist").value = track.artist;
+  $("#edit-dialog").showModal();
+  $("#edit-title").focus();
+}
+
+$("#edit-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const original = library.find(track => track.id === editingTrackId);
+  if (!original) return $("#edit-dialog").close();
+  const updated = normalizeTrack({
+    ...original,
+    title: $("#edit-title").value,
+    artist: $("#edit-artist").value
+  });
+  if (!updated) {
+    $("#library-status").textContent = "A title and valid page URL are required.";
+    return;
+  }
+  const next = library.filter(track => track.id !== editingTrackId && track.id !== updated.id);
+  next.unshift({ ...updated, savedAt: original.savedAt });
+  await writeLibrary(next);
+  $("#edit-dialog").close();
+  $("#library-status").textContent = "Track details updated.";
+});
+$("#cancel-edit").addEventListener("click", () => $("#edit-dialog").close());
+$("#clear-library").addEventListener("click", async () => {
+  if (!library.length) return;
+  if (!confirm("Remove every saved track from this browser? This cannot be undone.")) return;
+  await writeLibrary([]);
+  $("#library-status").textContent = "Your shelf is now empty.";
+});
 
 $("#refresh-current").addEventListener("click", getCurrentTrack);
 $("#save-current").addEventListener("click", async () => {
