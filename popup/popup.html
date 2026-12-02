@@ -14,11 +14,24 @@
   </section>
   <section class="export-panel panel" aria-labelledby="mp3-heading">
     <div class="section-heading"><div><p class="eyebrow">LOCAL AUDIO WORKFLOW</p><h2 id="mp3-heading">Create tagged MP3</h2></div><span class="format-pill">MP3 · 192 kbps</span></div>
+    <section class="archive-panel" aria-labelledby="archive-heading">
+      <div class="section-heading"><h3 id="archive-heading">1. Internet Archive first</h3><span class="source-pill">CATALOG</span></div>
+      <div class="archive-search"><input id="archive-search" type="search" maxlength="120" placeholder="Search title or artist…"><button id="archive-search-button" class="secondary-button" type="button">Search</button></div>
+      <p class="help-text">SonaShelf checks declared reuse licences and downloadable original audio files. Items without a supported licence are not offered.</p>
+      <div id="archive-results" class="archive-results" aria-live="polite"></div>
+      <div id="archive-selection" class="archive-selection" hidden>
+        <p id="archive-selected-name" class="archive-selected-name"></p>
+        <label class="field-label">Available original audio file<select id="archive-file-select"></select></label>
+        <p id="archive-license-note" class="help-text"></p>
+        <button id="archive-use-button" class="secondary-button" type="button">Use selected archive file</button>
+      </div>
+      <p id="archive-status" class="status" role="status" aria-live="polite"></p>
+    </section>
     <form id="mp3-form">
-      <label class="field-label">Authorized direct audio URL <span>(optional)</span><input id="audio-url" type="url" placeholder="https://example.com/my-audio.wav" autocomplete="url"></label>
+      <label class="field-label">2. Other authorized direct audio URL <span>(optional)</span><input id="audio-url" type="url" placeholder="https://example.com/my-audio.wav" autocomplete="url"></label>
       <div class="or-divider"><span>OR</span></div>
       <label class="file-picker">Choose a local audio file<input id="audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label>
-      <p class="help-text">Use a direct file URL you are allowed to download, or import an audio file you own or may use. Streaming-page URLs are not accepted.</p>
+      <p class="help-text">Use a direct file URL you are allowed to download, or import an audio file you own or may use. Player pages are not download URLs.</p>
       <div class="metadata-grid">
         <label class="field-label wide">Title<input id="mp3-title" maxlength="200" required placeholder="Track title"></label>
         <label class="field-label">Artist<input id="mp3-artist" maxlength="200" placeholder="Artist"></label>
@@ -28,7 +41,7 @@
       </div>
       <label class="field-label">Artwork image URL <span>(optional)</span><input id="artwork-url" type="url" placeholder="https://example.com/cover.jpg"></label>
       <label class="file-picker compact">Or choose cover art (JPEG or PNG)<input id="artwork-file" type="file" accept="image/jpeg,image/png"></label>
-      <label class="permission-check"><input id="rights-confirm" type="checkbox" required><span>I own this audio or have permission to download and convert it.</span></label>
+      <label class="permission-check"><input id="rights-confirm" type="checkbox" required><span>I have reviewed the rights and have permission to use this audio.</span></label>
       <button id="create-mp3" class="primary-button" type="submit">Convert and save MP3</button>
       <p id="mp3-status" class="status" role="status" aria-live="polite"></p>
     </form>
