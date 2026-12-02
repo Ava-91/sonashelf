@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, feature/authorized-mp3-tagging]
+    branches: [main, feature/authorized-mp3-tagging, feature/internet-archive-first]
   pull_request:
     branches: [main]
 
