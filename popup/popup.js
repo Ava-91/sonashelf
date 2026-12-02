@@ -1,4 +1,5 @@
 import { STORAGE_KEY, filterTracks, normalizeTrack, toCsv, upsertTrack, validateImport } from "../src/lib.js";
+import { analyzeLibrary } from "../src/library-tools.js";
 import {
   createTaggedMp3, fetchArtworkFromUrl, fetchAuthorizedAudio,
   originPermissionPattern, validateArtwork, validateDirectAudioUrl
@@ -210,6 +211,33 @@ function renderLibrary() {
     list.append(item);
   }
 }
+function runLibraryHealthCheck() {
+  const report = analyzeLibrary(library);
+  $("#health-summary").textContent = report.total
+    ? report.healthyCount + " of " + report.total + " entries have the checked fields. " +
+      report.issueCount + " metadata issue(s); " + report.duplicates.length + " possible duplicate group(s)."
+    : "Your shelf is empty.";
+  const results = $("#health-results");
+  results.replaceChildren();
+  for (const issue of report.issues.slice(0, 30)) {
+    const row = document.createElement("p");
+    row.className = "health-row";
+    row.textContent = (issue.track?.title || "Untitled") + ": " + issue.message;
+    results.append(row);
+  }
+  for (const group of report.duplicates) {
+    const row = document.createElement("p");
+    row.className = "health-row duplicate";
+    row.textContent = "Possible duplicate: " + group.map(track => track.title + " — " + track.artist).join(" / ");
+    results.append(row);
+  }
+  if (!results.childElementCount && report.total) {
+    const row = document.createElement("p");
+    row.className = "health-row";
+    row.textContent = "No missing checked fields or metadata duplicates found.";
+    results.append(row);
+  }
+}
 function makeArtwork(url) {
   if (url) {
     const img = document.createElement("img");
@@ -389,6 +417,7 @@ $("#audio-url").addEventListener("input", event => {
 $("#artwork-file").addEventListener("change", event => { if (event.target.files?.length) $("#artwork-url").value = ""; });
 $("#artwork-url").addEventListener("input", event => { if (event.target.value) $("#artwork-file").value = ""; });
 $("#search").addEventListener("input", renderLibrary);
+$("#health-check").addEventListener("click", runLibraryHealthCheck);
 $("#sort-order").addEventListener("change", renderLibrary);
 $("#export-json").addEventListener("click", () => {
   downloadFile("sonashelf-library.json", JSON.stringify(library, null, 2), "application/json");
