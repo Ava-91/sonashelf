@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "SonaShelf",
-  "version": "0.3.0",
-  "description": "Save visible music metadata and create tagged MP3s from licensed or user-owned audio with embedded tags.",
-  "permissions": ["storage", "activeTab"],
+  "version": "0.4.0",
+  "description": "A local music shelf with Internet Archive discovery, managed audio, playlists and tagged MP3s.",
+  "permissions": ["storage", "activeTab", "downloads"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "src/background.js" },
   "action": { "default_title": "SonaShelf", "default_popup": "popup/popup.html" },
   "content_scripts": [{
     "matches": ["https://open.spotify.com/*", "https://music.youtube.com/*", "https://soundcloud.com/*"],
