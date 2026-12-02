@@ -44,9 +44,21 @@
         <button id="export-json" class="secondary-button" type="button">Export JSON</button>
         <button id="export-csv" class="secondary-button" type="button">Export CSV</button>
         <label class="secondary-button import-button">Import JSON<input id="import-json" type="file" accept="application/json,.json"></label>
+        <button id="clear-library" class="secondary-button danger-button" type="button">Clear shelf</button>
       </div>
       <p id="library-status" class="status" role="status"></p>
     </section>
+    <dialog id="edit-dialog" class="edit-dialog">
+      <form id="edit-form">
+        <h2>Edit saved track</h2>
+        <label>Title<input id="edit-title" name="title" maxlength="500" required></label>
+        <label>Artist<input id="edit-artist" name="artist" maxlength="500"></label>
+        <div class="dialog-actions">
+          <button id="cancel-edit" class="secondary-button" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
     <footer>Metadata is read from the visible page. SonaShelf never downloads audio.</footer>
   </main>
   <script type="module" src="popup.js"></script>
