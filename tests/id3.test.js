@@ -50,3 +50,13 @@ test("prepends the ID3 tag before MP3 frame bytes", () => {
   assert.equal(new TextDecoder().decode(output.slice(0, 3)), "ID3");
   assert.deepEqual([...output.slice(-4)], [0xff, 0xfb, 0x90, 0x64]);
 });
+
+test("preserves Internet Archive licence and source attribution in user text frames", () => {
+  const tag = buildId3Tag({
+    title: "Archive track",
+    licenseLabel: "Creative Commons Attribution",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    sourceUrl: "https://archive.org/details/demo-item"
+  });
+  assert.equal(frameIds(tag).filter(id => id === "TXXX").length, 2);
+});
