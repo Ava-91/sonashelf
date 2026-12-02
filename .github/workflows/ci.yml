@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, feature/authorized-mp3-tagging]
+    branches: [main, feature/internet-archive-first]
   pull_request:
     branches: [main]
 
@@ -22,8 +22,17 @@ jobs:
         run: npm ci
       - name: Check JavaScript and run tests
         run: npm run check
-      - name: Build browser extensions
+      - name: Build Firefox and Chrome packages
         run: npm run build
-      - name: Validate generated manifests
+      - name: Validate generated manifests and packages
         run: |
           node -e "for (const p of ['dist/firefox/manifest.json', 'dist/chrome/manifest.json']) JSON.parse(require('node:fs').readFileSync(p, 'utf8'))"
+          test -s dist/packages/sonashelf-firefox.xpi
+          test -s dist/packages/sonashelf-chrome.zip
+      - name: Upload installable browser packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonashelf-firefox-chrome
+          path: dist/packages/*
+          if-no-files-found: error
+          retention-days: 30

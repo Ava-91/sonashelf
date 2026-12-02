@@ -14,11 +14,24 @@
   </section>
   <section class="export-panel panel" aria-labelledby="mp3-heading">
     <div class="section-heading"><div><p class="eyebrow">LOCAL AUDIO WORKFLOW</p><h2 id="mp3-heading">Create tagged MP3</h2></div><span class="format-pill">MP3 · 192 kbps</span></div>
+    <section class="archive-panel" aria-labelledby="archive-heading">
+      <div class="section-heading"><h3 id="archive-heading">1. Internet Archive first</h3><span class="source-pill">CATALOG</span></div>
+      <div class="archive-search"><input id="archive-search" type="search" maxlength="120" placeholder="Search title or artist…"><button id="archive-search-button" class="secondary-button" type="button">Search</button></div>
+      <p class="help-text">SonaShelf checks declared reuse licences and downloadable original audio files. Items without a supported licence are not offered.</p>
+      <div id="archive-results" class="archive-results" aria-live="polite"></div>
+      <div id="archive-selection" class="archive-selection" hidden>
+        <p id="archive-selected-name" class="archive-selected-name"></p>
+        <label class="field-label">Available original audio file<select id="archive-file-select"></select></label>
+        <p id="archive-license-note" class="help-text"></p>
+        <button id="archive-use-button" class="secondary-button" type="button">Use selected archive file</button>
+      </div>
+      <p id="archive-status" class="status" role="status" aria-live="polite"></p>
+    </section>
     <form id="mp3-form">
-      <label class="field-label">Authorized direct audio URL <span>(optional)</span><input id="audio-url" type="url" placeholder="https://example.com/my-audio.wav" autocomplete="url"></label>
+      <label class="field-label">2. Other authorized direct audio URL <span>(optional)</span><input id="audio-url" type="url" placeholder="https://example.com/my-audio.wav" autocomplete="url"></label>
       <div class="or-divider"><span>OR</span></div>
       <label class="file-picker">Choose a local audio file<input id="audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label>
-      <p class="help-text">Use a direct file URL you are allowed to download, or import an audio file you own or may use. Streaming-page URLs are not accepted.</p>
+      <p class="help-text">Use a direct file URL you are allowed to download, or import an audio file you own or may use. Player pages are not download URLs.</p>
       <div class="metadata-grid">
         <label class="field-label wide">Title<input id="mp3-title" maxlength="200" required placeholder="Track title"></label>
         <label class="field-label">Artist<input id="mp3-artist" maxlength="200" placeholder="Artist"></label>
@@ -28,16 +41,46 @@
       </div>
       <label class="field-label">Artwork image URL <span>(optional)</span><input id="artwork-url" type="url" placeholder="https://example.com/cover.jpg"></label>
       <label class="file-picker compact">Or choose cover art (JPEG or PNG)<input id="artwork-file" type="file" accept="image/jpeg,image/png"></label>
-      <label class="permission-check"><input id="rights-confirm" type="checkbox" required><span>I own this audio or have permission to download and convert it.</span></label>
+      <label class="permission-check"><input id="rights-confirm" type="checkbox" required><span>I have reviewed the rights and have permission to use this audio.</span></label>
       <button id="create-mp3" class="primary-button" type="submit">Convert and save MP3</button>
       <p id="mp3-status" class="status" role="status" aria-live="polite"></p>
     </form>
+  </section>
+  <section class="panel media-manager" aria-labelledby="manager-heading">
+    <div class="section-heading"><div><p class="eyebrow">PERSONAL FILES</p><h2 id="manager-heading">Audio manager</h2></div></div>
+    <div class="manager-actions">
+      <label class="file-picker">Import audio files<input id="managed-audio-files" type="file" multiple accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus"></label>
+      <button id="choose-folder" class="secondary-button" type="button">Choose music folder</button>
+      <button id="scan-folder" class="secondary-button" type="button">Scan chosen folder</button>
+      <button id="watch-folder" class="secondary-button" type="button">Watch while popup is open</button>
+      <label class="file-picker compact">Import playlist (.m3u/.m3u8/.pls)<input id="playlist-file" type="file" accept=".m3u,.m3u8,.pls,audio/x-mpegurl,audio/x-scpls"></label>
+    </div>
+    <p id="manager-status" class="status" role="status" aria-live="polite"></p>
+    <div id="managed-audio-list" class="managed-audio-list"></div>
+    <div class="batch-editor">
+      <h3>Batch-edit selected MP3 tags</h3>
+      <p class="help-text">Select imported MP3s above, enter only the fields you want to replace, then apply. Updated copies are saved and can be exported individually.</p>
+      <div class="metadata-grid">
+        <label class="field-label">Artist<input id="batch-artist" maxlength="200"></label>
+        <label class="field-label">Album<input id="batch-album" maxlength="200"></label>
+        <label class="field-label">Year<input id="batch-year" maxlength="4"></label>
+      </div>
+      <button id="apply-batch-tags" class="secondary-button" type="button">Apply tags to selected MP3s</button>
+    </div>
+    <div class="download-queue">
+      <h3>Download queue</h3>
+      <p class="help-text">Queue a direct audio-file URL that you are authorized to download. Jobs persist across popup closes; browser download controls provide pause, resume, and cancel.</p>
+      <div class="archive-search"><input id="queue-url" type="url" placeholder="https://example.com/audio.mp3"><button id="queue-add" class="secondary-button" type="button">Add to queue</button></div>
+      <div id="queue-list" class="queue-list"></div>
+    </div>
+    <div class="playlist-list"><h3>Imported playlists</h3><div id="playlist-list"></div></div>
   </section>
   <section class="library-section" aria-labelledby="library-heading">
     <div class="section-heading"><div><p class="eyebrow">COLLECTION</p><h2 id="library-heading">Your shelf <span id="track-count" class="count">0</span></h2></div>
       <select id="sort-order" aria-label="Sort tracks"><option value="newest">Recently saved</option><option value="title">Title A–Z</option><option value="artist">Artist A–Z</option></select>
     </div>
     <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search title, artist, or platform…" autocomplete="off"></label>
+    <div class="library-tools"><button id="health-check" class="secondary-button" type="button">Run library health check</button><p id="health-summary" class="help-text" aria-live="polite"></p><div id="health-results" class="health-results"></div></div>
     <div id="library-list" class="library-list" aria-live="polite"></div>
     <div class="library-actions"><button id="export-json" class="secondary-button" type="button">Export JSON</button><button id="export-csv" class="secondary-button" type="button">Export CSV</button><label class="secondary-button import-button">Import JSON<input id="import-json" type="file" accept="application/json,.json"></label><button id="clear-library" class="secondary-button danger-button" type="button">Clear shelf</button></div>
     <p id="library-status" class="status" role="status"></p>

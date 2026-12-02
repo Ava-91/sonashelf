@@ -15,6 +15,13 @@ export function buildId3Tag(metadata, artwork = null) {
     if (clean) frames.push(makeFrame(id, encodeText(clean)));
   }
 
+  if (metadata.licenseLabel) {
+    frames.push(makeFrame("TXXX", encodeUserText("LICENSE", metadata.licenseLabel + (metadata.licenseUrl ? " — " + metadata.licenseUrl : ""))));
+  }
+  if (metadata.sourceUrl) {
+    frames.push(makeFrame("TXXX", encodeUserText("SOURCE", metadata.sourceUrl)));
+  }
+
   if (artwork?.bytes?.byteLength && ["image/jpeg", "image/png"].includes(artwork.mime)) {
     const mime = encoder.encode(artwork.mime);
     const description = new Uint8Array([0]);
@@ -52,6 +59,29 @@ function encodeText(value) {
     littleEndian[4 + i * 2] = code >>> 8;
   }
   return littleEndian;
+}
+
+function encodeUserText(description, value) {
+  const cleanDescription = String(description).replace(/\\0/g, "");
+  const cleanValue = String(value).replace(/\\0/g, "");
+  const utf16Description = new Uint8Array(cleanDescription.length * 2);
+  const utf16Value = new Uint8Array(cleanValue.length * 2);
+  for (let i = 0; i < cleanDescription.length; i++) {
+    const code = cleanDescription.charCodeAt(i);
+    utf16Description[i * 2] = code & 0xff;
+    utf16Description[i * 2 + 1] = code >>> 8;
+  }
+  for (let i = 0; i < cleanValue.length; i++) {
+    const code = cleanValue.charCodeAt(i);
+    utf16Value[i * 2] = code & 0xff;
+    utf16Value[i * 2 + 1] = code >>> 8;
+  }
+  return joinBytes(
+    new Uint8Array([1, 0xff, 0xfe]),
+    utf16Description,
+    new Uint8Array([0, 0]),
+    utf16Value
+  );
 }
 
 function makeFrame(id, payload) {
