@@ -7,6 +7,10 @@ export async function readQueue() {
 async function writeQueue(queue) { await api.storage.local.set({[QUEUE_KEY]:queue}); }
 export async function enqueueDownload(url, filename) {
   const queue = await readQueue();
+  const existing = queue.find(item =>
+    item.url === url && ["queued", "downloading", "paused", "interrupted"].includes(item.status)
+  );
+  if (existing) return existing.id;
   const id = crypto.randomUUID();
   queue.unshift({id,url,filename,status:"queued",createdAt:Date.now(),downloadId:null,error:""});
   await writeQueue(queue);
