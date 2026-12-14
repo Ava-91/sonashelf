@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+- Verify Firefox and Chrome package archives against their build directories, including root manifests, runtime vendor files, third-party licence texts, and the compiled Chromaprint WASM module.
+- Include the Chromaprint MIT licence in both browser packages.
+- Correct acoustic duplicate ranking to prefer lower Chromaprint bit-error scores and the strongest qualifying library match.
+- Wait for IndexedDB transaction completion before reporting media-library writes as successful.
+- Enforce audio and artwork response-size limits while streaming and validate redirected URLs and artwork content types.
+- Add deterministic metadata-page fixtures, IndexedDB transaction tests, bounded-response tests, and stronger release documentation.
+
 ## 0.5.0
 - Replace SHA-256-only duplicate checks with local AcoustID-compatible Chromaprint acoustic fingerprints.
 - Match re-encoded copies using fingerprint segment similarity and duration coverage; retain SHA-256 as an exact-file fallback.
