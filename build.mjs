@@ -56,6 +56,7 @@ for (const target of targets) {
   await cp(chromaprintJs, resolve(chromaprintOutput, "rusty_chromaprint_wasm.js"));
   await cp(chromaprintWasm, resolve(chromaprintOutput, "rusty_chromaprint_wasm_bg.wasm"));
   await writeFile(resolve(output, "vendor", "LAMEJS-LICENSE.txt"), encoderLicense);
+  await writeFile(resolve(output, "vendor", "CHROMAPRINT-LICENSE.txt"), chromaprintLicense);
   const manifest = await readFile(resolve(root, "manifests", `manifest.${target}.json`), "utf8");
   JSON.parse(manifest);
   await writeFile(resolve(output, "manifest.json"), manifest);
