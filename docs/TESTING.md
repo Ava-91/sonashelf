@@ -1,16 +1,21 @@
 # Testing
 
-## Local checks
+## Clean-checkout release verification
+
+Run these commands from a fresh clone using Node.js 20+, Rust, the `wasm32-unknown-unknown` target, and `wasm-pack`:
+
 ```bash
 npm ci
 npm run build:wasm
 npm run check
 npm run build
-
-The WASM build requires Rust, the `wasm32-unknown-unknown` target, and `wasm-pack`.
+npm run verify:packages
 ```
 
+The sequence is intentional: dependency installation must be reproducible, the WASM engine must compile from checked-in Rust sources, JavaScript checks and unit tests must pass, the existing `build.mjs` must produce both browser packages, and the final verifier must compare each archive with its build directory.
+
 ## Automated coverage
+
 - Metadata normalization, search, CSV export, and JSON import validation.
 - Internet Archive search and declared licence/file filtering.
 - ID3v2.3 text, attribution, and artwork frame generation.
@@ -20,9 +25,12 @@ The WASM build requires Rust, the `wasm32-unknown-unknown` target, and `wasm-pac
 - Chromaprint WASM fingerprint generation and acoustic matching tests, including a level-adjusted copy.
 - SHA-256 exact-file fallback for legacy records.
 - JavaScript syntax checks for all extension modules.
-- Firefox and Chrome build folders plus XPI/ZIP package existence in CI.
+- Firefox and Chrome build folders and package archives.
+- Package archive parity with build directories, root-level Manifest V3 manifests, required runtime/vendor files, both third-party licence texts, and absence of known development-only files.
+- WebAssembly binary compilation validation after packaging.
 
 ## Manual browser smoke test
+
 1. Load `dist/firefox/manifest.json` in Firefox temporary add-ons and `dist/chrome` as an unpacked Chrome extension.
 2. Save, search, edit, remove, export, and re-import metadata.
 3. Search Internet Archive and inspect a selected item and licence.
