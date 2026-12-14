@@ -6,7 +6,8 @@
 - Correct acoustic duplicate ranking to prefer lower Chromaprint bit-error scores and the strongest qualifying library match.
 - Wait for IndexedDB transaction completion before reporting media-library writes as successful.
 - Enforce audio and artwork response-size limits while streaming and validate redirected URLs and artwork content types.
-- Add deterministic metadata-page fixtures, IndexedDB transaction tests, bounded-response tests, and stronger release documentation.
+- Add deterministic metadata-page fixtures, IndexedDB transaction tests, bounded-response tests, queue duplicate-prevention coverage, and stronger release documentation.
+- Use the ID3v2.3-compatible `TYER` frame for the year field and verify Unicode text-frame payloads.
 
 ## 0.5.0
 - Replace SHA-256-only duplicate checks with local AcoustID-compatible Chromaprint acoustic fingerprints.
