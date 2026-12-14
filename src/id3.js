@@ -7,7 +7,7 @@ export function buildId3Tag(metadata, artwork = null) {
     ["TPE1", metadata.artist],
     ["TALB", metadata.album],
     ["TRCK", metadata.trackNumber],
-    ["TDRC", metadata.year]
+    ["TYER", metadata.year]
   ];
 
   for (const [id, value] of textFields) {
