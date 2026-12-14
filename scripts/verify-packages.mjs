@@ -28,8 +28,8 @@ function listArchiveFiles(archive) {
   const args = process.platform === "win32" ? ["-tf", archive] : ["-Z1", archive];
   const output = execFileSync(command, args, { encoding: "utf8" });
   return output.split(/\r?\n/)
-    .map((entry) => entry.replace(/^\.\//, "").replace(/\/$/, ""))
-    .filter(Boolean)
+    .filter((entry) => entry && !entry.endsWith("/"))
+    .map((entry) => entry.replace(/^\.\//, "").replace(/\\/g, "/"))
     .sort();
 }
 
