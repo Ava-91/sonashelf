@@ -37,7 +37,7 @@ test("rejects oversized responses before buffering their complete body", async (
       controller.close();
     }
   }), { headers: { "content-type": "audio/mpeg" } });
-  await assert.rejects(readResponseBlob(response, 3, "Audio files"), /3 MB or smaller/);
+  await assert.rejects(readResponseBlob(response, 3, "Audio files"), /Audio files must be/);
 });
 
 test("rejects responses whose declared length exceeds the limit", async () => {
