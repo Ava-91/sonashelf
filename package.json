@@ -5,10 +5,11 @@
   "type": "module",
   "description": "A privacy-first browser extension for organizing music metadata and creating MP3 files from licensed or user-owned audio.",
   "scripts": {
-    "build": "npm run build:wasm && node build.mjs",
+    "build": "node build.mjs",
     "test": "node --test",
-    "check": "node --check src/content.js && node --check src/background.js && node --check src/lib.js && node --check src/id3.js && node --check src/audio.js && node --check src/internet-archive.js && node --check src/library-tools.js && node --check src/playlist.js && node --check src/fingerprint.js && node --check src/media-db.js && node --check src/folder-library.js && node --check src/batch-tags.js && node --check src/download-queue.js && node --check popup/popup.js && node --check build.mjs && npm run build:wasm && npm test",
-    "build:wasm": "wasm-pack build vendor/chromaprint-wasm --target web --out-dir pkg --release"
+    "check": "node --check src/content.js && node --check src/background.js && node --check src/lib.js && node --check src/id3.js && node --check src/audio.js && node --check src/internet-archive.js && node --check src/library-tools.js && node --check src/playlist.js && node --check src/fingerprint.js && node --check src/media-db.js && node --check src/folder-library.js && node --check src/batch-tags.js && node --check src/download-queue.js && node --check popup/popup.js && node --check build.mjs && npm test",
+    "build:wasm": "wasm-pack build vendor/chromaprint-wasm --target web --out-dir pkg --release",
+    "verify:packages": "node scripts/verify-packages.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7"
