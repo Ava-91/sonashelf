@@ -38,12 +38,14 @@ test("does not add a second active queue entry for the same URL", async () => {
 });
 
 test("allows a completed URL to be queued again and clears finished entries", async () => {
+  const previousId = storedQueue[0].id;
   storedQueue[0].status = "completed";
   const nextId = await queueApi.enqueueDownload("https://media.example/song.mp3", "song.mp3");
-  assert.notEqual(nextId, storedQueue[0].id);
+  assert.notEqual(nextId, previousId);
   assert.equal(storedQueue.length, 2);
 
-  storedQueue[1].status = "failed";
+  storedQueue.find(item => item.id === previousId).status = "completed";
+  storedQueue.find(item => item.id === nextId).status = "failed";
   await queueApi.clearFinishedDownloads();
   assert.deepEqual(storedQueue, []);
 });
