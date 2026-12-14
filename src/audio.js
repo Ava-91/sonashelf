@@ -45,19 +45,19 @@ export async function fetchAuthorizedAudio(value, onProgress = () => {}) {
   });
   if (!response.ok) throw new Error("The audio server returned HTTP " + response.status + ".");
   const finalUrl = new URL(response.url);
-  if (!["http:", "https:"].includes(finalUrl.protocol) ||
+  if (!["http:", "https:"].includes(finalUrl.protocol) || finalUrl.username || finalUrl.password ||
       BLOCKED_HOSTS.some(host => finalUrl.hostname === host || finalUrl.hostname.endsWith("." + host))) {
     throw new Error("The download redirected to a blocked streaming-platform URL.");
   }
   const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
   const length = Number(response.headers.get("content-length") || 0);
-  if (length > MAX_AUDIO_BYTES) throw new Error("Audio files are limited to 100 MB.");
+  if (Number.isFinite(length) && length > MAX_AUDIO_BYTES) throw new Error("Audio files are limited to 100 MB.");
   if (contentType && !contentType.startsWith("audio/") &&
       !["application/octet-stream", "binary/octet-stream"].includes(contentType)) {
     throw new Error("That URL did not return an audio file.");
   }
-  const blob = await response.blob();
-  if (!blob.size || blob.size > MAX_AUDIO_BYTES) throw new Error("The downloaded file is empty or larger than 100 MB.");
+  const blob = await readResponseBlob(response, MAX_AUDIO_BYTES, "Audio files");
+  if (!blob.size) throw new Error("The downloaded file is empty or larger than 100 MB.");
   const effectiveType = (blob.type || contentType || "").toLowerCase();
   if (!effectiveType.startsWith("audio/") && !["application/octet-stream", "binary/octet-stream"].includes(effectiveType)) {
     throw new Error("The downloaded content is not recognized as audio.");
@@ -66,7 +66,9 @@ export async function fetchAuthorizedAudio(value, onProgress = () => {}) {
 }
 
 export async function fetchArtworkFromUrl(value) {
-  const url = new URL(value);
+  let url;
+  try { url = new URL(value); }
+  catch { throw new Error("Enter a valid artwork URL."); }
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
     throw new Error("Artwork URL must be a public HTTP or HTTPS URL.");
   }
@@ -76,8 +78,51 @@ export async function fetchArtworkFromUrl(value) {
     signal: AbortSignal.timeout(30000)
   });
   if (!response.ok) throw new Error("Could not load artwork (HTTP " + response.status + ").");
-  const blob = await response.blob();
+  const finalUrl = new URL(response.url || url.href);
+  if (!["http:", "https:"].includes(finalUrl.protocol) || finalUrl.username || finalUrl.password) {
+    throw new Error("Artwork redirected to an invalid URL.");
+  }
+  const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  if (!["image/jpeg", "image/png"].includes(contentType)) {
+    throw new Error("Embedded artwork must be a JPEG or PNG image.");
+  }
+  const blob = await readResponseBlob(response, MAX_ARTWORK_BYTES, "Artwork");
   return validateArtwork(blob);
+}
+
+export async function readResponseBlob(response, maxBytes, label) {
+  const contentLength = Number(response.headers.get("content-length") || 0);
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    throw new Error(label + " must be " + Math.floor(maxBytes / (1024 * 1024)) + " MB or smaller.");
+  }
+
+  if (!response.body?.getReader) {
+    const blob = await response.blob();
+    if (blob.size > maxBytes) {
+      throw new Error(label + " must be " + Math.floor(maxBytes / (1024 * 1024)) + " MB or smaller.");
+    }
+    return blob;
+  }
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error(label + " must be " + Math.floor(maxBytes / (1024 * 1024)) + " MB or smaller.");
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
+  }
+  return new Blob(chunks, { type: response.headers.get("content-type") || "" });
 }
 
 export async function validateArtwork(blob) {

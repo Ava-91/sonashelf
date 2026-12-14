@@ -61,7 +61,7 @@
 
 ## Phase 7 — Distribution
 
-- [ ] Prepare the AMO listing, permissions review, screenshots, and description.
+- [ ] Use `docs/STORE_LISTING.md` to prepare AMO and Chrome Web Store copy, privacy disclosures, permission explanations, and screenshots.
 - [ ] Submit the Firefox XPI for Mozilla signing and test the signed XPI and updates.
 - [ ] Prepare the Chrome Web Store listing, permissions/privacy disclosures, screenshots, and ZIP.
 - [ ] Submit the Chrome package and test the published extension and update behavior.
