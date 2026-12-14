@@ -39,6 +39,7 @@ const dependencyRoot = resolve(root, "node_modules", "@breezystack", "lamejs");
 const encoderFile = await findFile(dependencyRoot, "lamejs.iife.js");
 if (!encoderFile) throw new Error("Could not find lamejs.iife.js. Run npm ci before building.");
 const encoderLicense = await readFile(resolve(dependencyRoot, "LICENSE"), "utf8");
+const chromaprintLicense = await readFile(resolve(root, "vendor", "chromaprint-wasm", "LICENSE"), "utf8");
 const packages = resolve(root, "dist", "packages");
 await rm(packages,{recursive:true,force:true});
 await mkdir(packages,{recursive:true});
