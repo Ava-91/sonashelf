@@ -23,5 +23,5 @@
 
 ## Release verification added
 - CI runs the clean-checkout build sequence and validates both package archives, root manifests, runtime dependencies, third-party notices, and WASM binary compilation.
-- Metadata page fixtures, IndexedDB transaction completion, and bounded network response handling have automated regression tests.
+- Metadata page fixtures, IndexedDB transaction completion, bounded network response handling, duplicate queue prevention, and ID3v2.3 Unicode/year frames have automated regression tests.
 - Real-browser compatibility, long-duration/large-file conversion, external-player ID3 inspection, store review, and signed/published installation remain manual release gates.
