@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { chooseBestMatchSegment } from "../src/fingerprint.js";
 import init, { fingerprintFromSamples, matchFingerprints } from "../vendor/chromaprint-wasm/pkg/rusty_chromaprint_wasm.js";
 
 const wasm = await readFile(new URL("../vendor/chromaprint-wasm/pkg/rusty_chromaprint_wasm_bg.wasm", import.meta.url));
@@ -42,4 +43,23 @@ test("Chromaprint does not report an identical fingerprint for unrelated signals
   }
   const second = fingerprintFromSamples(44100, 1, secondSamples);
   assert.notDeepEqual(Array.from(first.raw), Array.from(second.raw));
+});
+
+test("acoustic matching selects the lowest bit-error score", () => {
+  const segments = [
+    { score: 9, duration: 29 },
+    { score: 2, duration: 25 },
+    { score: 6, duration: 30 }
+  ];
+  assert.deepEqual(chooseBestMatchSegment(segments, 30), { score: 2, duration: 25 });
+});
+
+test("acoustic matching rejects weak or insufficiently long segments", () => {
+  const segments = [
+    { score: 11, duration: 30 },
+    { score: 3, duration: 20 },
+    { score: 2, duration: 23 }
+  ];
+  assert.equal(chooseBestMatchSegment(segments, 30), null);
+  assert.equal(chooseBestMatchSegment([], 30), null);
 });

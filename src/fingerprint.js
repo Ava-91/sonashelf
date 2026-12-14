@@ -90,17 +90,31 @@ export async function findAudioDuplicate(records, candidate) {
   if (exact) return { match: exact, kind: "exact" };
 
   const engine = await getChromaprint();
+  let bestMatch = null;
   for (const record of records) {
     if (!Array.isArray(record.fingerprintRaw) || !record.fingerprintRaw.length) continue;
     const result = engine.matchFingerprints(candidate.fingerprintRaw, record.fingerprintRaw);
     const segments = result?.segments ?? result ?? [];
     const shorterDuration = Math.min(candidate.duration || 0, record.duration || 0);
-    if (!shorterDuration) continue;
-    const best = segments
-      .filter(segment => segment.score <= MAX_MATCH_SCORE &&
-        segment.duration >= shorterDuration * MATCH_COVERAGE_THRESHOLD)
-      .sort((a, b) => b.score - a.score)[0];
-    if (best) return { match: record, kind: "acoustic", score: best.score, duration: best.duration };
+    const best = chooseBestMatchSegment(segments, shorterDuration);
+    if (!best) continue;
+    if (!bestMatch || best.score < bestMatch.score ||
+      (best.score === bestMatch.score && best.duration > bestMatch.duration)) {
+      bestMatch = { match: record, kind: "acoustic", score: best.score, duration: best.duration };
+    }
   }
-  return null;
+  return bestMatch;
+}
+
+/**
+ * Select the strongest sufficiently long Chromaprint segment.
+ * Lower bit-error scores mean a closer acoustic match.
+ */
+export function chooseBestMatchSegment(segments, shorterDuration) {
+  if (!Array.isArray(segments) || !Number.isFinite(shorterDuration) || shorterDuration <= 0) return null;
+  return segments
+    .filter(segment => Number.isFinite(segment.score) && segment.score >= 0 &&
+      segment.score <= MAX_MATCH_SCORE && Number.isFinite(segment.duration) &&
+      segment.duration >= shorterDuration * MATCH_COVERAGE_THRESHOLD)
+    .sort((a, b) => a.score - b.score || b.duration - a.duration)[0] ?? null;
 }
