@@ -19,3 +19,8 @@ wasm-bindgen-test = "0.3"
 
 [features]
 default = []
+
+[package.metadata.wasm-pack.profile.release]
+# The wasm-opt bundled by the current wasm-pack action cannot parse this module's
+# multi-table output. Rust's release profile still optimizes the compiled WASM.
+wasm-opt = false
