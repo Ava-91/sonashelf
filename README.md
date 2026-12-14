@@ -64,6 +64,7 @@ Metadata depends on visible page markup. Local conversion depends on the browser
 - [Feature status](docs/FEATURE_STATUS.md)
 - [Data model](docs/DATA_MODEL.md)
 - [Release checklist](docs/RELEASE_CHECKLIST.md)
+- [Store listing preparation](docs/STORE_LISTING.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
