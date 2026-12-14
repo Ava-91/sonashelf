@@ -37,7 +37,7 @@ jobs:
       - name: Verify package archives and vendor files
         run: npm run verify:packages
       - name: Upload installable browser packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sonashelf-firefox-chrome
           path: dist/packages/*
